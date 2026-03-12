@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Événements — Admin GJB</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-inject"></div>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title">📅 Gestion des Événements</div>
+      <div class="topbar-right">
+        <button class="btn-admin btn-admin-green" onclick="openModal('evModal')">+ Nouvel événement</button>
+      </div>
+    </div>
+    <div class="admin-content">
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px" id="ev-stats"></div>
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Liste des événements (<span id="ev-count">0</span>)</div>
+          <div class="table-actions">
+            <input class="search-input" placeholder="🔍 Rechercher..." oninput="renderEvents(this.value)">
+            <button class="btn-admin btn-admin-green" onclick="openModal('evModal')">+ Ajouter</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Titre</th><th>Type</th><th>Date</th><th>Lieu</th><th>Inscrits</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody id="events-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="evModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="ev-modal-title">📅 Nouvel événement</h3>
+      <button class="modal-close" onclick="closeModal('evModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-admin">
+        <input type="hidden" id="ev-edit-id">
+        <div class="form-group"><label>Titre de l'événement *</label><input type="text" id="ev-titre" placeholder="Titre..."></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Type</label>
+            <select id="ev-type"><option>Conférence</option><option>Formation</option><option>Sport</option><option>Culture</option><option>Autre</option></select>
+          </div>
+          <div class="form-group"><label>Date *</label><input type="date" id="ev-date"></div>
+        </div>
+        <div class="form-group"><label>Lieu *</label><input type="text" id="ev-lieu" placeholder="Ville — Salle / Lieu"></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Statut</label>
+            <select id="ev-statut"><option value="à venir">À venir</option><option value="en cours">En cours</option><option value="terminé">Terminé</option><option value="annulé">Annulé</option></select>
+          </div>
+          <div class="form-group"><label>Nb. inscrits (initial)</label><input type="number" id="ev-inscrits" placeholder="0" min="0"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-admin btn-admin-outline" onclick="closeModal('evModal')">Annuler</button>
+      <button class="btn-admin btn-admin-green" onclick="saveEvent()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+<script>
+  checkAuth();
+  document.getElementById('sidebar-inject').innerHTML = getSidebar('evenements.html');
+
+  function getEvents() { return DB.get('events', DEFAULT_EVENTS); }
+
+  function renderStats() {
+    const evs = getEvents();
+    document.getElementById('ev-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-card-info"><p>Total événements</p><div class="stat-num">${evs.length}</div></div><div class="stat-icon vert">📅</div></div>
+      <div class="stat-card"><div class="stat-card-info"><p>Total inscrits</p><div class="stat-num">${evs.reduce((s,e)=>s+e.inscrits,0).toLocaleString()}</div></div><div class="stat-icon rouge">👥</div></div>
+      <div class="stat-card"><div class="stat-card-info"><p>À venir</p><div class="stat-num">${evs.filter(e=>e.statut==='à venir').length}</div></div><div class="stat-icon or">⏰</div></div>`;
+  }
+
+  const statusBadge = { 'à venir':'badge-info','en cours':'badge-success','terminé':'badge-warning','annulé':'badge-danger' };
+
+  function renderEvents(search = '') {
+    let list = getEvents();
+    if (search) list = list.filter(e => e.titre.toLowerCase().includes(search.toLowerCase()) || e.lieu.toLowerCase().includes(search.toLowerCase()));
+    document.getElementById('ev-count').textContent = list.length;
+    document.getElementById('events-tbody').innerHTML = list.map(ev => `
+      <tr>
+        <td><strong>${ev.titre}</strong></td>
+        <td><span class="badge badge-vert">${ev.type}</span></td>
+        <td style="font-size:13px">${ev.date}</td>
+        <td style="font-size:13px;color:#000000">${ev.lieu}</td>
+        <td><strong>${ev.inscrits.toLocaleString()}</strong></td>
+        <td><span class="badge ${statusBadge[ev.statut]||'badge-info'}">${ev.statut}</span></td>
+        <td><div class="action-btns">
+          <button class="btn-sm btn-sm-edit" onclick="editEvent(${ev.id})">✏️</button>
+          <button class="btn-sm btn-sm-del" onclick="deleteEvent(${ev.id})">🗑️</button>
+        </div></td>
+      </tr>`).join('');
+  }
+
+  function saveEvent() {
+    const titre = document.getElementById('ev-titre').value.trim();
+    const date = document.getElementById('ev-date').value;
+    const lieu = document.getElementById('ev-lieu').value.trim();
+    if (!titre || !date || !lieu) { showToast('Champs obligatoires manquants', 'error'); return; }
+    const id = document.getElementById('ev-edit-id').value;
+    const events = getEvents();
+    const ev = {
+      id: id ? parseInt(id) : Date.now(),
+      titre, type: document.getElementById('ev-type').value, date, lieu,
+      statut: document.getElementById('ev-statut').value,
+      inscrits: parseInt(document.getElementById('ev-inscrits').value) || 0
+    };
+    if (id) { const idx = events.findIndex(e => e.id == id); if (idx !== -1) events[idx] = ev; }
+    else events.unshift(ev);
+    DB.set('events', events);
+    closeModal('evModal');
+    showToast(id ? '✅ Événement mis à jour !' : '✅ Événement créé !');
+    renderStats(); renderEvents();
+    resetEventForm();
+  }
+
+  function editEvent(id) {
+    const ev = getEvents().find(e => e.id === id);
+    if (!ev) return;
+    document.getElementById('ev-edit-id').value = ev.id;
+    document.getElementById('ev-titre').value = ev.titre;
+    document.getElementById('ev-type').value = ev.type;
+    document.getElementById('ev-date').value = ev.date;
+    document.getElementById('ev-lieu').value = ev.lieu;
+    document.getElementById('ev-statut').value = ev.statut;
+    document.getElementById('ev-inscrits').value = ev.inscrits;
+    document.getElementById('ev-modal-title').textContent = '✏️ Modifier l\'événement';
+    openModal('evModal');
+  }
+
+  function deleteEvent(id) {
+    confirmDelete(() => {
+      DB.set('events', getEvents().filter(e => e.id !== id));
+      showToast('🗑️ Événement supprimé.');
+      renderStats(); renderEvents();
+    });
+  }
+
+  function resetEventForm() {
+    ['ev-edit-id','ev-titre','ev-date','ev-lieu','ev-inscrits'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('ev-modal-title').textContent = '📅 Nouvel événement';
+  }
+
+  document.getElementById('evModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('evModal'); });
+  renderStats(); renderEvents();
+</script>
+</body>
+</html>

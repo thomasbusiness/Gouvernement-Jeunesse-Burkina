@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partenaires — Admin GJB</title>
+<link rel="stylesheet" href="../css/admin.css">
+<style>
+.part-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:20px}
+.part-card{background:white;border-radius:14px;padding:18px 20px;border:1px solid rgba(0,0,0,.07);display:flex;align-items:center;gap:14px;transition:all .2s}
+.part-card:hover{box-shadow:0 5px 22px rgba(0,0,0,.08);border-color:rgba(0,145,63,.2)}
+.part-emoji{font-size:28px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:#f0faf4;border-radius:12px;flex-shrink:0}
+.part-info{flex:1;min-width:0}
+.part-info h3{font-size:14px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.part-info a{font-size:11px;color:var(--vert);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.part-info a:hover{text-decoration:underline}
+.part-info .no-link{font-size:11px;color:#999}
+.part-acts{display:flex;gap:6px;flex-shrink:0}
+.order-btns{display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.order-btn{background:none;border:1px solid #ddd;border-radius:4px;width:22px;height:22px;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.order-btn:hover{background:var(--vert);color:white;border-color:var(--vert)}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.modal-box{background:white;border-radius:18px;padding:32px;width:min(480px,94vw);max-height:90vh;overflow-y:auto}
+.modal-box h2{font-size:18px;font-weight:800;margin-bottom:20px}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#555}
+.form-row input,.form-row select{width:100%;padding:10px 13px;border:1.5px solid rgba(0,0,0,.12);border-radius:9px;font-size:14px;outline:none;transition:border .18s;box-sizing:border-box;font-family:inherit}
+.form-row input:focus,.form-row select:focus{border-color:var(--vert)}
+.emoji-preview{display:flex;align-items:center;gap:10px}
+.emoji-preview .ep-show{font-size:30px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#f0faf4;border-radius:10px}
+.emoji-preview input{flex:1}
+.modal-acts{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+
+/* PREVIEW BANNER */
+.preview-wrap{background:#f0faf4;border-radius:14px;padding:16px 20px;margin-top:20px;overflow:hidden}
+.preview-label{font-size:11px;font-weight:700;color:var(--vert);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.preview-scroll-wrap{overflow:hidden;position:relative}
+.preview-scroll-wrap::after{content:'';position:absolute;right:0;top:0;bottom:0;width:60px;background:linear-gradient(to right,transparent,#f0faf4);pointer-events:none}
+.preview-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.preview-scroll::-webkit-scrollbar{display:none}
+.preview-badge{background:white;border:1.5px solid rgba(0,145,63,.2);border-radius:30px;padding:7px 16px;font-size:13px;font-weight:600;white-space:nowrap;color:#222}
+</style>
+</head>
+<body>
+<div class="admin-wrap">
+  <div id="sidebar-inject"></div>
+  <main class="main-content">
+    <div class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title">🤝 Partenaires</div>
+    </div>
+    <div class="page-body">
+
+      <!-- HEADER -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+        <div>
+          <h1 style="font-size:22px;font-weight:800;margin-bottom:4px">Gestion des Partenaires</h1>
+          <p style="font-size:13px;color:#666">Ces partenaires apparaissent dans le défilé sur la page d'accueil.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modalPart')">＋ Ajouter un partenaire</button>
+      </div>
+
+      <!-- APERÇU -->
+      <div class="preview-wrap" id="previewWrap">
+        <div class="preview-label">Aperçu du défilé</div>
+        <div class="preview-scroll-wrap">
+          <div class="preview-scroll" id="previewScroll"></div>
+        </div>
+      </div>
+
+      <!-- LISTE -->
+      <div class="part-grid" id="partGrid"></div>
+
+      <div id="emptyMsg" style="display:none;text-align:center;padding:60px 20px;color:#999;font-size:14px">
+        <div style="font-size:40px;margin-bottom:10px">🤝</div>
+        Aucun partenaire ajouté.<br>Cliquez sur <strong>Ajouter</strong> pour commencer.
+      </div>
+
+    </div><!-- /page-body -->
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modalPart">
+  <div class="modal-box">
+    <h2 id="modalTitle">Nouveau Partenaire</h2>
+    <input type="hidden" id="editId">
+    <div class="form-row">
+      <label>Nom du partenaire *</label>
+      <input type="text" id="fNom" placeholder="ex: UNICEF Burkina">
+    </div>
+    <div class="form-row">
+      <label>Emoji / Icône</label>
+      <div class="emoji-preview">
+        <div class="ep-show" id="emojiShow">🤝</div>
+        <input type="text" id="fEmoji" placeholder="🌍" maxlength="4" oninput="updateEmojiPreview()">
+      </div>
+      <small style="color:#888;font-size:11px;margin-top:4px;display:block">Copiez-collez un emoji depuis votre clavier ou <a href="https://emojipedia.org" target="_blank" style="color:var(--vert)">emojipedia.org</a></small>
+    </div>
+    <div class="form-row">
+      <label>Lien (facultatif)</label>
+      <input type="url" id="fLien" placeholder="https://www.exemple.org">
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-secondary" onclick="closeModal('modalPart')">Annuler</button>
+      <button class="btn btn-primary" onclick="savePartenaire()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script src="admin.js"></script>
+<script>
+document.getElementById('sidebar-inject').innerHTML = getSidebar('partenaires.html');
+
+const KEY = 'gjb_partenaires';
+
+function load() {
+  return DB.get(KEY, []);
+}
+function save(data) {
+  DB.set(KEY, data);
+}
+
+function render() {
+  const data = load();
+  const grid = document.getElementById('partGrid');
+  const empty = document.getElementById('emptyMsg');
+  const previewScroll = document.getElementById('previewScroll');
+
+  if (!data.length) {
+    grid.innerHTML = '';
+    empty.style.display = '';
+    previewScroll.innerHTML = '<span style="font-size:13px;color:#999">Aucun partenaire à afficher</span>';
+    return;
+  }
+  empty.style.display = 'none';
+
+  // Preview
+  previewScroll.innerHTML = data.map(p =>
+    `<div class="preview-badge">${p.emoji||'🤝'} ${p.nom}</div>`
+  ).join('');
+
+  // Cards
+  grid.innerHTML = data.map((p, i) => `
+    <div class="part-card">
+      <div class="order-btns">
+        <button class="order-btn" title="Monter" onclick="moveUp(${i})">▲</button>
+        <button class="order-btn" title="Descendre" onclick="moveDown(${i})">▼</button>
+      </div>
+      <div class="part-emoji">${p.emoji||'🤝'}</div>
+      <div class="part-info">
+        <h3>${p.nom}</h3>
+        ${p.lien ? `<a href="${p.lien}" target="_blank">${p.lien}</a>` : '<span class="no-link">Pas de lien</span>'}
+      </div>
+      <div class="part-acts">
+        <button class="btn btn-sm btn-secondary" onclick="editPart(${i})">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="deletePart(${i})">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateEmojiPreview() {
+  const val = document.getElementById('fEmoji').value.trim();
+  document.getElementById('emojiShow').textContent = val || '🤝';
+}
+
+function openAddModal() {
+  document.getElementById('modalTitle').textContent = 'Nouveau Partenaire';
+  document.getElementById('editId').value = '';
+  document.getElementById('fNom').value = '';
+  document.getElementById('fEmoji').value = '';
+  document.getElementById('fLien').value = '';
+  document.getElementById('emojiShow').textContent = '🤝';
+  openModal('modalPart');
+}
+
+function editPart(i) {
+  const data = load();
+  const p = data[i];
+  document.getElementById('modalTitle').textContent = 'Modifier le Partenaire';
+  document.getElementById('editId').value = i;
+  document.getElementById('fNom').value = p.nom;
+  document.getElementById('fEmoji').value = p.emoji || '';
+  document.getElementById('fLien').value = p.lien || '';
+  document.getElementById('emojiShow').textContent = p.emoji || '🤝';
+  openModal('modalPart');
+}
+
+function savePartenaire() {
+  const nom = document.getElementById('fNom').value.trim();
+  if (!nom) { showToast('Le nom est obligatoire','error'); return; }
+  const emoji = document.getElementById('fEmoji').value.trim() || '🤝';
+  const lien = document.getElementById('fLien').value.trim();
+  const editId = document.getElementById('editId').value;
+
+  const data = load();
+  const entry = { nom, emoji, lien, id: Date.now() };
+
+  if (editId !== '') {
+    data[parseInt(editId)] = { ...data[parseInt(editId)], nom, emoji, lien };
+    showToast('Partenaire mis à jour ✅');
+  } else {
+    data.push(entry);
+    showToast('Partenaire ajouté ✅');
+  }
+  save(data);
+  closeModal('modalPart');
+  render();
+}
+
+function deletePart(i) {
+  confirmDelete(() => {
+    const data = load();
+    data.splice(i, 1);
+    save(data);
+    render();
+    showToast('Partenaire supprimé');
+  });
+}
+
+function moveUp(i) {
+  if (i === 0) return;
+  const data = load();
+  [data[i-1], data[i]] = [data[i], data[i-1]];
+  save(data);
+  render();
+}
+
+function moveDown(i) {
+  const data = load();
+  if (i >= data.length-1) return;
+  [data[i], data[i+1]] = [data[i+1], data[i]];
+  save(data);
+  render();
+}
+
+// Override openModal to clear fields for add
+document.querySelector('[onclick="openModal(\'modalPart\')"]').setAttribute('onclick', 'openAddModal()');
+
+render();
+</script>
+</body>
+</html>

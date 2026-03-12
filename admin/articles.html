@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Articles — Admin GJB</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-inject"></div>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title">📰 Gestion des Articles</div>
+      <div class="topbar-right">
+        <button class="btn-admin btn-admin-green" onclick="openModal('addModal')">✏️ Nouvel article</button>
+      </div>
+    </div>
+    <div class="admin-content">
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Liste des articles (<span id="art-count">0</span>)</div>
+          <div class="table-actions">
+            <select id="filter-statut" onchange="renderArticles()" style="padding:9px 12px;border:1.5px solid rgba(0,0,0,.1);border-radius:8px;font-size:13px;font-family:"Times New Roman",Times,serif;background:white;outline:none">
+              <option value="">Tous les statuts</option>
+              <option value="publié">Publiés</option>
+              <option value="brouillon">Brouillons</option>
+            </select>
+            <input class="search-input" placeholder="🔍 Rechercher..." oninput="renderArticles(this.value)">
+            <button class="btn-admin btn-admin-green" onclick="openModal('addModal')">+ Ajouter</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Titre</th><th>Catégorie</th><th>Auteur</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody id="articles-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">✏️ Nouvel article</h3>
+      <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-admin">
+        <input type="hidden" id="edit-id">
+        <div class="form-row-2">
+          <div class="form-group"><label>Titre de l'article *</label><input type="text" id="art-titre" placeholder="Titre de l'article"></div>
+          <div class="form-group"><label>Catégorie *</label>
+            <select id="art-cat">
+              <option>Institutionnel</option><option>Formation</option><option>Partenariat</option>
+              <option>Projets</option><option>Culture</option><option>Sport</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Auteur</label><input type="text" id="art-auteur" placeholder="Nom de l'auteur"></div>
+          <div class="form-group"><label>Date de publication</label><input type="date" id="art-date"></div>
+        </div>
+        <div class="form-group"><label>Contenu *</label><textarea id="art-contenu" rows="5" placeholder="Contenu de l'article..."></textarea></div>
+        <div class="form-group"><label>Statut</label>
+          <select id="art-statut"><option value="brouillon">Brouillon</option><option value="publié">Publier</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-admin btn-admin-outline" onclick="closeModal('addModal')">Annuler</button>
+      <button class="btn-admin btn-admin-green" onclick="saveArticle()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+<script>
+  checkAuth();
+  document.getElementById('sidebar-inject').innerHTML = getSidebar('articles.html');
+
+  function getArticles() { return DB.get('articles', DEFAULT_ARTICLES); }
+
+  function renderArticles(search = '') {
+    const filterStatut = document.getElementById('filter-statut').value;
+    let list = getArticles();
+    if (filterStatut) list = list.filter(a => a.statut === filterStatut);
+    if (search) list = list.filter(a => a.titre.toLowerCase().includes(search.toLowerCase()) || a.categorie.toLowerCase().includes(search.toLowerCase()));
+    document.getElementById('art-count').textContent = list.length;
+    document.getElementById('articles-tbody').innerHTML = list.map(a => `
+      <tr>
+        <td style="max-width:280px"><strong>${a.titre}</strong></td>
+        <td><span class="badge badge-vert">${a.categorie}</span></td>
+        <td style="font-size:13px;color:#000000">${a.auteur}</td>
+        <td style="font-size:12px;color:#000000">${a.date}</td>
+        <td><span class="badge ${a.statut==='publié'?'badge-success':'badge-warning'}">${a.statut}</span></td>
+        <td><div class="action-btns">
+          <button class="btn-sm btn-sm-edit" onclick="editArticle(${a.id})">✏️ Modifier</button>
+          <button class="btn-sm ${a.statut==='publié'?'btn-sm-view':'btn-sm-edit'}" onclick="toggleStatut(${a.id})">${a.statut==='publié'?'📥 Dépublier':'📤 Publier'}</button>
+          <button class="btn-sm btn-sm-del" onclick="deleteArticle(${a.id})">🗑️ Suppr.</button>
+        </div></td>
+      </tr>`).join('');
+  }
+
+  function saveArticle() {
+    const titre = document.getElementById('art-titre').value.trim();
+    const contenu = document.getElementById('art-contenu').value.trim();
+    if (!titre || !contenu) { showToast('Titre et contenu obligatoires', 'error'); return; }
+    const id = document.getElementById('edit-id').value;
+    const articles = getArticles();
+    const art = {
+      id: id ? parseInt(id) : Date.now(),
+      titre, categorie: document.getElementById('art-cat').value,
+      auteur: document.getElementById('art-auteur').value || 'GJB',
+      date: document.getElementById('art-date').value || new Date().toISOString().split('T')[0],
+      contenu, statut: document.getElementById('art-statut').value
+    };
+    if (id) {
+      const idx = articles.findIndex(a => a.id == id);
+      if (idx !== -1) articles[idx] = art;
+    } else { articles.unshift(art); }
+    DB.set('articles', articles);
+    closeModal('addModal');
+    showToast(id ? '✅ Article mis à jour !' : '✅ Article créé !');
+    renderArticles();
+    resetForm();
+  }
+
+  function editArticle(id) {
+    const a = getArticles().find(x => x.id === id);
+    if (!a) return;
+    document.getElementById('edit-id').value = a.id;
+    document.getElementById('art-titre').value = a.titre;
+    document.getElementById('art-cat').value = a.categorie;
+    document.getElementById('art-auteur').value = a.auteur;
+    document.getElementById('art-date').value = a.date;
+    document.getElementById('art-contenu').value = a.contenu;
+    document.getElementById('art-statut').value = a.statut;
+    document.getElementById('modal-title').textContent = '✏️ Modifier l\'article';
+    openModal('addModal');
+  }
+
+  function toggleStatut(id) {
+    const articles = getArticles();
+    const idx = articles.findIndex(a => a.id === id);
+    if (idx !== -1) {
+      articles[idx].statut = articles[idx].statut === 'publié' ? 'brouillon' : 'publié';
+      DB.set('articles', articles);
+      showToast('✅ Statut mis à jour !');
+      renderArticles();
+    }
+  }
+
+  function deleteArticle(id) {
+    confirmDelete(() => {
+      const articles = getArticles().filter(a => a.id !== id);
+      DB.set('articles', articles);
+      showToast('🗑️ Article supprimé.');
+      renderArticles();
+    });
+  }
+
+  function resetForm() {
+    ['edit-id','art-titre','art-auteur','art-date','art-contenu'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('modal-title').textContent = '✏️ Nouvel article';
+  }
+
+  document.getElementById('addModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('addModal'); });
+  renderArticles();
+</script>
+</body>
+</html>

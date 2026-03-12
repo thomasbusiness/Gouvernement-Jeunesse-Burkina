@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace Jeunesse — GJB</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .jcard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:28px;text-align:center;transition:all .3s;cursor:pointer}
+  .jcard:hover{background:rgba(255,255,255,.14);transform:translateY(-4px);border-color:var(--or)}
+  .jcard-icon{font-size:40px;margin-bottom:14px}
+  .jcard h3{color:white;font-size:16px;font-weight:600;margin-bottom:8px}
+  .jcard p{color:rgba(255,255,255,.55);font-size:13px;line-height:1.55}
+  .nl-box{background:rgba(247,183,49,.1);border:1px solid rgba(247,183,49,.3);border-radius:16px;padding:40px;text-align:center;max-width:600px;margin:0 auto}
+  .nl-box h3{font-family:'Times New Roman',Times,serif;font-size:26px;color:white;margin-bottom:10px}
+  .nl-box p{color:rgba(255,255,255,.6);margin-bottom:24px}
+  .nl-form{display:flex;gap:12px;max-width:400px;margin:0 auto}
+  .nl-form input{flex:1;padding:12px 16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:8px;color:white;font-size:14px;font-family:"Times New Roman",Times,serif;outline:none}
+  .nl-form input::placeholder{color:rgba(255,255,255,.4)}
+  .nl-form input:focus{border-color:var(--or)}
+  .nl-form button{background:var(--or);color:var(--noir);padding:12px 22px;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;font-family:"Times New Roman",Times,serif;white-space:nowrap}
+  .nl-form button:hover{opacity:.85}
+  @media(max-width:480px){.nl-form{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+<div class="page-header">
+  <div class="page-header-bg"></div><div class="page-header-pattern"></div>
+  <div class="page-header-content">
+    <div class="page-breadcrumb"><a href="index.html">Accueil</a> › Espace Jeunesse</div>
+    <h1 class="page-title">Espace <span class="accent">Jeunesse</span></h1>
+    <p class="page-subtitle">Un espace dédié à la jeunesse burkinabè — formations, concours, bénévolat et plus encore.</p>
+  </div>
+</div>
+<section class="content" style="background:linear-gradient(135deg,#B01018 0%,#E31E24 20%,#FFD100 55%,#00913F 100%);position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,0.55)"></div><div style="position:absolute;inset:0;opacity:.04;background:repeating-linear-gradient(-45deg,#FFD100,#FFD100 1px,transparent 1px,transparent 18px)"></div>
+  <div style="position:relative;z-index:2">
+    <div class="section-label" style="color:var(--or)"><span style="width:24px;height:2px;background:var(--or);display:inline-block;margin-right:10px"></span>Pour toi</div>
+    <h2 class="section-title" style="color:white">Nos <span style="color:var(--or)">opportunités</span></h2>
+    <p class="section-desc" style="color:rgba(255,255,255,.6)">Rejoins notre communauté et accède à des ressources exclusives.</p>
+    <div class="grid-4 reveal" style="margin-bottom:56px">
+      <div class="jcard"><div class="jcard-icon">🎓</div><h3>Formation & Stages</h3><p>Accède à des opportunités de formation et de stages professionnels dans tout le pays.</p></div>
+      <div class="jcard"><div class="jcard-icon">💬</div><h3>Forum de Discussion</h3><p>Échange avec d'autres jeunes et partage tes idées, expériences et projets.</p></div>
+      <div class="jcard"><div class="jcard-icon">🏆</div><h3>Concours & Prix</h3><p>Participe aux compétitions et fais valoir tes talents et innovations au niveau national.</p></div>
+      <div class="jcard"><div class="jcard-icon">🤝</div><h3>Bénévolat</h3><p>Engage-toi dans des actions communautaires et de développement local près de chez toi.</p></div>
+    </div>
+    <div class="nl-box reveal">
+      <h3>Rejoins la newsletter GJB 📬</h3>
+      <p>Sois parmi les premiers informés des activités et opportunités du GJB.</p>
+      <div class="nl-form">
+        <input type="email" placeholder="Ton adresse email" id="nlEmail">
+        <button onclick="nlSub()">S'inscrire</button>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="footer-inject"></div>
+<button class="back-top" id="backTop">↑</button>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('nav-inject').innerHTML = NAV_HTML_ROOT;
+  document.getElementById('footer-inject').innerHTML = FOOTER_HTML(true);
+  function nlSub() {
+    const e = document.getElementById('nlEmail').value;
+    if (e && e.includes('@')) { showToast('📬 Inscription réussie !'); document.getElementById('nlEmail').value=''; }
+    else showToast('Email invalide','error');
+  }
+</script>
+</body>
+</html>

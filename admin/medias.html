@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Médias — Admin GJB</title>
+<link rel="stylesheet" href="../css/admin.css">
+<style>
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.media-card{border-radius:14px;overflow:hidden;border:2px solid rgba(0,0,0,.07);background:white;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:all .22s;position:relative}
+.media-card:hover{border-color:var(--vert);box-shadow:0 8px 28px rgba(0,145,63,.18);transform:translateY(-3px)}
+.media-thumb{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:pointer}
+.media-placeholder{width:100%;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f7ef,#c2ecce);font-size:36px;gap:4px}
+.media-placeholder span{font-size:10px;color:#006B2E;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.video-wrap{position:relative;width:100%;aspect-ratio:4/3;background:#111;overflow:hidden;cursor:pointer}
+.video-wrap img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.video-wrap .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.video-wrap .play div{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.media-info{padding:10px 14px}
+.media-info h4{font-size:13px;font-weight:700;margin-bottom:2px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media-info p{font-size:11px;color:#000000}
+.m-actions{position:absolute;top:7px;right:7px;display:flex;gap:5px;opacity:0;transition:opacity .2s}
+.media-card:hover .m-actions{opacity:1}
+.ma{width:31px;height:31px;border-radius:8px;border:none;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);transition:all .18s}
+.ma-e{background:rgba(255,255,255,.92);color:#006B2E}
+.ma-d{background:rgba(214,40,40,.85);color:#000000}
+.type-badge{position:absolute;top:7px;left:7px;background:rgba(0,0,0,.6);color:#000000;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700}
+.upload-zone{border:2px dashed rgba(0,145,63,.3);border-radius:16px;padding:40px;text-align:center;cursor:pointer;transition:all .2s;background:white;position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--vert);background:rgba(0,145,63,.04)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.f-btn{padding:7px 16px;border:1.5px solid rgba(0,0,0,.12);border-radius:100px;background:white;cursor:pointer;font-size:12px;font-weight:600;font-family:"Times New Roman",Times,serif;transition:all .18s;color:#000000}
+.f-btn:hover,.f-btn.active{background:var(--vert);color:#000000;border-color:var(--vert)}
+.f-search{flex:1;min-width:160px;max-width:260px;padding:8px 14px;border:1.5px solid rgba(0,0,0,.1);border-radius:100px;font-size:13px;font-family:"Times New Roman",Times,serif;outline:none;transition:border-color .2s}
+.f-search:focus{border-color:var(--vert)}
+.tab-bar{display:flex;border-bottom:2px solid rgba(0,0,0,.08);margin-bottom:20px}
+.t-btn{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:14px;font-weight:600;font-family:"Times New Roman",Times,serif;color:#000000;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .18s}
+.t-btn.active{color:var(--vert);border-bottom-color:var(--vert)}
+.tab-p{display:none}
+.tab-p.active{display:block}
+.drop-area{border:2px dashed rgba(0,145,63,.3);border-radius:14px;padding:32px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:#fafffe}
+.drop-area:hover,.drop-area.drag{border-color:var(--vert);background:rgba(0,145,63,.04)}
+.drop-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.prev-wrap{margin-top:12px;display:none}
+.prev-wrap img{max-width:100%;max-height:180px;border-radius:10px;border:2px solid rgba(0,145,63,.2)}
+.prog-wrap{margin-top:10px;display:none}
+.prog-bar{height:5px;background:#e0e0e0;border-radius:100px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#006B2E,#00913F);width:0%;transition:width .3s;border-radius:100px}
+.vembed{width:100%;aspect-ratio:16/9;border-radius:10px;border:0;margin-top:8px;display:none}
+.u-stat{font-size:12px;margin-top:5px;color:#000000;min-height:15px}
+.u-stat.ok{color:var(--vert);font-weight:600}
+.u-stat.err{color:var(--rouge)}
+.mstats{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.ms{background:white;border-radius:10px;padding:10px 18px;border:1px solid rgba(0,0,0,.07);font-size:13px;display:flex;align-items:center;gap:8px}
+.ms strong{font-size:18px;font-weight:800;color:var(--vert)}
+.empty{text-align:center;padding:60px 20px;color:#000000}
+.empty .ei{font-size:52px;margin-bottom:10px}
+@media(max-width:768px){.media-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-inject"></div>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onclick="toggleSidebar()" style="display:none;background:none;border:none;cursor:pointer;font-size:22px" id="menuToggle">☰</button>
+        <div class="topbar-title">🖼️ Gestion des Médias</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-admin btn-admin-green" onclick="openAdd()">+ Ajouter un média</button>
+      </div>
+    </div>
+    <div class="admin-content">
+
+      <!-- Zone dépôt rapide photos -->
+      <div class="upload-zone" id="qDrop">
+        <input type="file" id="qFile" accept="image/*" multiple onchange="quickUpload(this)">
+        <div style="font-size:44px;margin-bottom:10px">📁</div>
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:4px">Glissez vos photos ici — ou cliquez pour parcourir</h3>
+        <p style="font-size:12px;color:#000000">JPG · PNG · WEBP · GIF · Max 5 Mo / fichier</p>
+        <p style="font-size:11px;color:#000000;margin-top:4px">Pour ajouter des <strong>vidéos</strong>, utilisez le bouton « + Ajouter un média »</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="mstats" id="mstats"></div>
+
+      <!-- Filtres -->
+      <div class="filter-bar">
+        <button class="f-btn active" onclick="setF(this,'Tout')">Tout</button>
+        <button class="f-btn" onclick="setF(this,'photo')">📸 Photos</button>
+        <button class="f-btn" onclick="setF(this,'video')">🎬 Vidéos</button>
+        <button class="f-btn" onclick="setF(this,'Conférence')">Conférence</button>
+        <button class="f-btn" onclick="setF(this,'Formation')">Formation</button>
+        <button class="f-btn" onclick="setF(this,'Culture')">Culture</button>
+        <input type="text" class="f-search" placeholder="🔍 Rechercher..." oninput="renderGrid()" id="sInput">
+      </div>
+
+      <!-- Grille -->
+      <div class="media-grid" id="mgrid"></div>
+      <div class="empty" id="mempty" style="display:none"><div class="ei">🖼️</div><p>Aucun média. Ajoutez des photos ou vidéos !</p></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL AJOUT/EDIT -->
+<div class="modal-overlay" id="mModal">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-head"><h3 id="mtitle">🖼️ Ajouter un média</h3><button class="modal-close" onclick="closeModal('mModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="m-id">
+      <div class="tab-bar">
+        <button class="t-btn active" onclick="switchTab('photo')">📸 Photo</button>
+        <button class="t-btn" onclick="switchTab('video')">🎬 Vidéo (YouTube / Vimeo)</button>
+      </div>
+
+      <!-- Photo tab -->
+      <div class="tab-p active" id="tp-photo">
+        <div class="drop-area" id="da">
+          <input type="file" id="pFile" accept="image/*" onchange="handlePhoto(this)">
+          <div style="font-size:32px;margin-bottom:6px">📷</div>
+          <p style="font-weight:600;font-size:14px;margin-bottom:2px">Choisir une image</p>
+          <p style="font-size:11px;color:#000000">JPG · PNG · WEBP · GIF — Max 5 Mo</p>
+        </div>
+        <div class="prev-wrap" id="pPrev"><img id="pImg" src="" alt="aperçu"><p style="font-size:11px;color:#000000;margin-top:4px" id="pName"></p></div>
+        <div class="prog-wrap" id="pProg"><p style="font-size:11px;color:#000000;margin-bottom:3px">Chargement...</p><div class="prog-bar"><div class="prog-fill" id="pFill"></div></div></div>
+      </div>
+
+      <!-- Video tab -->
+      <div class="tab-p" id="tp-video">
+        <div class="form-group">
+          <label>URL de la vidéo *</label>
+          <input type="text" id="v-url" placeholder="https://youtube.com/watch?v=... ou vimeo.com/..." oninput="previewVid(this.value)">
+          <div class="u-stat" id="vStat">Collez un lien YouTube ou Vimeo</div>
+        </div>
+        <iframe id="vEmbed" class="vembed" allowfullscreen></iframe>
+      </div>
+
+      <!-- Champs communs -->
+      <div class="form-admin" style="margin-top:16px">
+        <div class="form-group"><label>Titre *</label><input type="text" id="m-nom" placeholder="Titre du média"></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Catégorie</label>
+            <select id="m-cat"><option>Conférence</option><option>Communication</option><option>Environnement</option><option>Formation</option><option>Éducation</option><option>Culture</option><option>Sport</option><option>Partenariat</option><option>Autre</option></select>
+          </div>
+          <div class="form-group"><label>Date</label><input type="date" id="m-date"></div>
+        </div>
+        <div class="form-group"><label>Description (optionnel)</label>
+          <textarea id="m-desc" rows="2" style="width:100%;padding:10px 14px;border:1.5px solid rgba(0,0,0,.1);border-radius:10px;font-size:13px;font-family:"Times New Roman",Times,serif;resize:none;outline:none" placeholder="Courte description..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-admin btn-admin-outline" onclick="closeModal('mModal')">Annuler</button>
+      <button class="btn-admin btn-admin-green" onclick="saveMedia()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="modal-overlay" id="lbModal" style="background:rgba(0,0,0,.92)" onclick="closeModal('lbModal')">
+  <div style="max-width:900px;width:95%;position:relative" onclick="event.stopPropagation()">
+    <button onclick="closeModal('lbModal')" style="position:absolute;top:-38px;right:0;background:none;border:none;color:#000000;font-size:22px;cursor:pointer">✕</button>
+    <img id="lbImg" src="" style="width:100%;border-radius:12px;display:block" alt="">
+    <iframe id="lbVid" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:none" allowfullscreen></iframe>
+    <div style="color:#000000;padding:10px 2px;font-size:13px" id="lbCap"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+<script>
+checkAuth();
+document.getElementById('sidebar-inject').innerHTML = getSidebar('medias.html');
+if (window.innerWidth < 900) document.getElementById('menuToggle').style.display='block';
+
+let curFilter = 'Tout';
+let curTab = 'photo';
+let b64 = '';
+
+/* ---- DATA ---- */
+function getM(){ return DB.get('medias_v2', DEFAULT_MEDIAS.map(m=>({...m,src:'',url:'',desc:''}))); }
+function setM(l){ DB.set('medias_v2', l); }
+
+/* ---- STATS ---- */
+function renderStats(){
+  const l=getM();
+  document.getElementById('mstats').innerHTML=`<div class="ms">📸 Photos <strong>${l.filter(m=>m.type==='photo').length}</strong></div><div class="ms">🎬 Vidéos <strong>${l.filter(m=>m.type==='video').length}</strong></div><div class="ms">📁 Total <strong>${l.length}</strong></div>`;
+}
+
+/* ---- FILTER ---- */
+function setF(btn,val){
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); curFilter=val; renderGrid();
+}
+
+/* ---- VIDEO HELPERS ---- */
+function ytThumb(url){ const m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m?`https://img.youtube.com/vi/${m[1]}/mqdefault.jpg`:''; }
+function ytEmbed(url){ const m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m?`https://www.youtube.com/embed/${m[1]}?autoplay=1`:''; }
+function vmEmbed(url){ const m=url.match(/vimeo\.com\/(\d+)/); return m?`https://player.vimeo.com/video/${m[1]}?autoplay=1`:''; }
+function getEmbed(url){ return ytEmbed(url)||vmEmbed(url)||url; }
+
+/* ---- RENDER ---- */
+function renderGrid(){
+  const q=(document.getElementById('sInput').value||'').toLowerCase();
+  let list=getM();
+  if(curFilter==='photo') list=list.filter(m=>m.type==='photo');
+  else if(curFilter==='video') list=list.filter(m=>m.type==='video');
+  else if(curFilter!=='Tout') list=list.filter(m=>m.categorie===curFilter);
+  if(q) list=list.filter(m=>(m.nom||'').toLowerCase().includes(q)||(m.categorie||'').toLowerCase().includes(q));
+  const g=document.getElementById('mgrid'), e=document.getElementById('mempty');
+  if(!list.length){g.innerHTML='';e.style.display='block';return;}
+  e.style.display='none';
+  g.innerHTML=list.map(m=>{
+    let thumb;
+    if(m.type==='photo'){
+      thumb=m.src?`<img class="media-thumb" src="${m.src}" alt="${m.nom||''}" onclick="openLB(${m.id})">`
+        :`<div class="media-placeholder"><span style="font-size:30px">${m.emoji||'🖼️'}</span><span>${m.categorie||''}</span></div>`;
+    } else {
+      const t=ytThumb(m.url||'');
+      thumb=`<div class="video-wrap" onclick="openLB(${m.id})">${t?`<img src="${t}" alt="">`:`<div style="width:100%;height:100%;background:linear-gradient(135deg,#1a3a1a,#006B2E);display:flex;align-items:center;justify-content:center;font-size:38px">🎬</div>`}<div class="play"><div>▶</div></div></div>`;
+    }
+    return `<div class="media-card">${thumb}<div class="type-badge">${m.type==='video'?'🎬 Vidéo':'📸 Photo'}</div>
+      <div class="m-actions"><button class="ma ma-e" onclick="editM(${m.id})">✏️</button><button class="ma ma-d" onclick="delM(${m.id})">🗑️</button></div>
+      <div class="media-info"><h4>${m.nom||'Sans titre'}</h4><p>${m.categorie||''} ${m.date?'· '+m.date.split('-').reverse().join('/'):''}${m.desc?' — '+m.desc.slice(0,40):''}</p></div></div>`;
+  }).join('');
+  renderStats();
+}
+
+/* ---- LIGHTBOX ---- */
+function openLB(id){
+  const m=getM().find(x=>x.id===id); if(!m) return;
+  const img=document.getElementById('lbImg'), vid=document.getElementById('lbVid');
+  document.getElementById('lbCap').textContent=(m.nom||'')+(m.desc?' — '+m.desc:'');
+  if(m.type==='photo'){ img.src=m.src||''; img.style.display=m.src?'block':'none'; vid.src=''; vid.style.display='none'; }
+  else { img.style.display='none'; vid.src=getEmbed(m.url||''); vid.style.display='block'; }
+  openModal('lbModal');
+}
+
+/* ---- QUICK UPLOAD ---- */
+function quickUpload(inp){
+  const files=Array.from(inp.files); if(!files.length) return;
+  let done=0;
+  files.forEach(f=>{
+    if(f.size>5*1024*1024){showToast('❌ '+f.name+' > 5Mo','error');done++;return;}
+    const r=new FileReader(); r.onload=e=>{
+      const l=getM(); l.unshift({id:Date.now()+done,nom:f.name.replace(/\.[^.]+$/,''),type:'photo',categorie:'Autre',src:e.target.result,url:'',emoji:'🖼️',date:new Date().toISOString().split('T')[0],desc:''});
+      setM(l); done++; if(done===files.length){showToast(`✅ ${done} photo${done>1?'s':''} ajoutée${done>1?'s':''}!`);renderGrid();}
+    }; r.readAsDataURL(f);
+  }); inp.value='';
+}
+
+/* ---- OPEN ADD MODAL ---- */
+function openAdd(){
+  document.getElementById('m-id').value='';
+  document.getElementById('mtitle').textContent='🖼️ Ajouter un média';
+  document.getElementById('m-nom').value=''; document.getElementById('m-desc').value='';
+  document.getElementById('m-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('v-url').value='';
+  document.getElementById('vStat').textContent='Collez un lien YouTube ou Vimeo';
+  document.getElementById('vStat').className='u-stat';
+  document.getElementById('vEmbed').style.display='none'; document.getElementById('vEmbed').src='';
+  document.getElementById('pPrev').style.display='none'; document.getElementById('pProg').style.display='none';
+  b64=''; switchTab('photo'); openModal('mModal');
+}
+
+/* ---- TAB ---- */
+function switchTab(t){
+  curTab=t;
+  document.querySelectorAll('.t-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&t==='photo')||(i===1&&t==='video')));
+  document.getElementById('tp-photo').classList.toggle('active',t==='photo');
+  document.getElementById('tp-video').classList.toggle('active',t==='video');
+}
+
+/* ---- PHOTO FILE ---- */
+function handlePhoto(inp){
+  const f=inp.files[0]; if(!f) return;
+  if(f.size>5*1024*1024){showToast('❌ Image trop lourde (max 5 Mo)','error');return;}
+  document.getElementById('pProg').style.display='block'; document.getElementById('pPrev').style.display='none';
+  document.getElementById('pFill').style.width='0%';
+  const r=new FileReader(); let p=0;
+  const iv=setInterval(()=>{p=Math.min(p+20,88);document.getElementById('pFill').style.width=p+'%';},60);
+  r.onload=e=>{
+    clearInterval(iv); document.getElementById('pFill').style.width='100%';
+    setTimeout(()=>document.getElementById('pProg').style.display='none',400);
+    b64=e.target.result;
+    document.getElementById('pImg').src=b64;
+    document.getElementById('pName').textContent=f.name+' ('+(f.size/1024).toFixed(0)+' Ko)';
+    document.getElementById('pPrev').style.display='block';
+    if(!document.getElementById('m-nom').value) document.getElementById('m-nom').value=f.name.replace(/\.[^.]+$/,'');
+  }; r.readAsDataURL(f);
+}
+
+/* ---- VIDEO PREVIEW ---- */
+function previewVid(url){
+  const s=document.getElementById('vStat'), e=document.getElementById('vEmbed');
+  if(!url){s.textContent='Collez un lien YouTube ou Vimeo';s.className='u-stat';e.style.display='none';return;}
+  const yt=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  const vm=url.match(/vimeo\.com\/(\d+)/);
+  if(yt){s.textContent='✅ Vidéo YouTube détectée';s.className='u-stat ok';e.src=`https://www.youtube.com/embed/${yt[1]}`;e.style.display='block';}
+  else if(vm){s.textContent='✅ Vidéo Vimeo détectée';s.className='u-stat ok';e.src=`https://player.vimeo.com/video/${vm[1]}`;e.style.display='block';}
+  else if(url.startsWith('http')){s.textContent='⚠️ Lien externe (aperçu non disponible)';s.className='u-stat';e.style.display='none';}
+  else{s.textContent='❌ URL invalide';s.className='u-stat err';e.style.display='none';}
+}
+
+/* ---- SAVE ---- */
+function saveMedia(){
+  const nom=document.getElementById('m-nom').value.trim();
+  if(!nom){showToast('⚠️ Le titre est obligatoire','error');return;}
+  const id=document.getElementById('m-id').value;
+  const isVid=curTab==='video';
+  if(isVid&&!document.getElementById('v-url').value.trim()){showToast('⚠️ Indiquez une URL de vidéo','error');return;}
+  if(!isVid&&!b64&&!id){showToast('⚠️ Choisissez une image','error');return;}
+  const list=getM();
+  const existing=id?list.find(x=>x.id==id):null;
+  const m={id:id?parseInt(id):Date.now(),nom,type:isVid?'video':'photo',
+    categorie:document.getElementById('m-cat').value,
+    date:document.getElementById('m-date').value||new Date().toISOString().split('T')[0],
+    desc:document.getElementById('m-desc').value,
+    src:isVid?'':(b64||(existing?existing.src:'')),
+    url:isVid?document.getElementById('v-url').value.trim():'',emoji:'🖼️'};
+  if(id){const i=list.findIndex(x=>x.id==id);if(i!==-1)list[i]=m;}else list.unshift(m);
+  setM(list); closeModal('mModal'); showToast(id?'✅ Média mis à jour !':'✅ Média ajouté !'); renderGrid();
+}
+
+/* ---- EDIT ---- */
+function editM(id){
+  const m=getM().find(x=>x.id===id); if(!m) return;
+  document.getElementById('m-id').value=m.id;
+  document.getElementById('mtitle').textContent='✏️ Modifier le média';
+  document.getElementById('m-nom').value=m.nom||'';
+  document.getElementById('m-cat').value=m.categorie||'Autre';
+  document.getElementById('m-date').value=m.date||'';
+  document.getElementById('m-desc').value=m.desc||'';
+  b64='';
+  if(m.type==='photo'){
+    switchTab('photo');
+    if(m.src){document.getElementById('pImg').src=m.src;document.getElementById('pName').textContent='Image enregistrée';document.getElementById('pPrev').style.display='block';}
+    else document.getElementById('pPrev').style.display='none';
+  } else {
+    switchTab('video');
+    document.getElementById('v-url').value=m.url||'';
+    previewVid(m.url||'');
+  }
+  openModal('mModal');
+}
+
+/* ---- DELETE ---- */
+function delM(id){ confirmDelete(()=>{setM(getM().filter(m=>m.id!==id));showToast('🗑️ Média supprimé.');renderGrid();}); }
+
+/* ---- DRAG ---- */
+const qd=document.getElementById('qDrop');
+['dragover','dragenter'].forEach(ev=>qd.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();qd.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>qd.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();qd.classList.remove('drag');}));
+qd.addEventListener('drop',e=>{const f=e.dataTransfer.files;if(f.length){quickUpload({files:f,value:''});}});
+document.getElementById('mModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal('mModal');});
+
+renderGrid();
+renderStats();
+</script>
+</body>
+</html>

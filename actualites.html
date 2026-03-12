@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actualités — GJB</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .articles-grid { display:grid; grid-template-columns:2fr 1fr; gap:36px; align-items:start; }
+  .article-card { background:white; border-radius:14px; overflow:hidden; border:1px solid rgba(0,0,0,.06); transition:all .25s; margin-bottom:24px; cursor:pointer; }
+  .article-card:hover { box-shadow:0 12px 40px rgba(0,0,0,.1); transform:translateY(-3px); }
+  .article-img { height:220px; background:linear-gradient(135deg,var(--vert),#0D3320); display:flex; align-items:center; justify-content:center; font-size:56px; position:relative; overflow:hidden; }
+  .article-img::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(-45deg,transparent,transparent 12px,rgba(247,183,49,.04) 12px,rgba(247,183,49,.04) 13px); }
+  .article-body { padding:24px; }
+  .article-tags { display:flex; gap:8px; margin-bottom:12px; }
+  .article-body h2 { font-family:'Times New Roman',Times,serif; font-size:22px; font-weight:700; margin-bottom:10px; line-height:1.35; }
+  .article-body p { font-size:14px; color:#000000; line-height:1.7; margin-bottom:16px; }
+  .article-meta { display:flex; gap:16px; font-size:12px; color:#000000; align-items:center; }
+  .article-mini { background:white; border-radius:12px; padding:16px; border:1px solid rgba(0,0,0,.06); cursor:pointer; margin-bottom:14px; transition:all .2s; display:flex; gap:14px; }
+  .article-mini:hover { box-shadow:0 6px 20px rgba(0,0,0,.07); transform:translateX(3px); }
+  .mini-icon { width:48px; height:48px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; background:var(--gris); }
+  .mini-body h4 { font-size:13.5px; font-weight:600; margin-bottom:4px; line-height:1.35; }
+  .mini-body p { font-size:12px; color:#000000; }
+  .filter-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:32px; }
+  .filter-btn { padding:8px 18px; border-radius:100px; border:1.5px solid rgba(0,0,0,.1); background:white; font-size:13px; font-weight:600; cursor:pointer; font-family:"Times New Roman",Times,serif; transition:all .2s; }
+  .filter-btn.active,.filter-btn:hover { background:var(--vert); color:white; border-color:var(--vert); }
+  .sidebar-widget { background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(240,252,246,.95)); border-radius:14px; padding:22px; border:1px solid rgba(0,145,63,.1); margin-bottom:20px; box-shadow:0 4px 20px rgba(0,0,0,.06); }
+  .sidebar-widget h3 { font-size:15px; font-weight:700; margin-bottom:16px; padding-bottom:10px; border-bottom:3px solid transparent; border-image:linear-gradient(90deg,var(--rouge),var(--or),var(--vert)) 1; }
+  @media(max-width:900px){.articles-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+
+<div class="page-header">
+  <div class="page-header-bg"></div><div class="page-header-pattern"></div>
+  <div class="page-header-content">
+    <div class="page-breadcrumb"><a href="index.html">Accueil</a> › Actualités</div>
+    <h1 class="page-title">Nos <span class="accent">Actualités</span></h1>
+    <p class="page-subtitle">Toutes les informations, annonces et nouvelles du Gouvernement Jeunesse Burkina.</p>
+  </div>
+</div>
+
+<section class="content" style="background:linear-gradient(160deg,#FDF8F0 0%,#F0FAF4 100%)">
+  <div class="filter-bar reveal">
+    <button class="filter-btn active" onclick="filterArticles(this,'Tous')">Tous</button>
+    <button class="filter-btn" onclick="filterArticles(this,'Institutionnel')">🏛️ Institutionnel</button>
+    <button class="filter-btn" onclick="filterArticles(this,'Formation')">🎓 Formation</button>
+    <button class="filter-btn" onclick="filterArticles(this,'Partenariat')">🤝 Partenariat</button>
+    <button class="filter-btn" onclick="filterArticles(this,'Projets')">🚀 Projets</button>
+    <button class="filter-btn" onclick="filterArticles(this,'Culture')">🎭 Culture</button>
+  </div>
+  <div class="articles-grid">
+    <div id="articles-list">
+      <!-- Articles injected by JS -->
+    </div>
+    <div>
+      <div class="sidebar-widget reveal">
+        <h3>🔍 Rechercher</h3>
+        <input type="text" style="width:100%;padding:10px 14px;border:1.5px solid rgba(0,0,0,.1);border-radius:8px;font-size:14px;font-family:"Times New Roman",Times,serif;outline:none;" placeholder="Rechercher un article..." oninput="searchArticles(this.value)">
+      </div>
+      <div class="sidebar-widget reveal">
+        <h3>📂 Catégories</h3>
+        <div style="display:flex;flex-direction:column;gap:8px" id="cats"></div>
+      </div>
+      <div class="sidebar-widget reveal">
+        <h3>📅 Articles récents</h3>
+        <div id="recent-list"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-inject"></div>
+<button class="back-top" id="backTop">↑</button>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('nav-inject').innerHTML = NAV_HTML_ROOT;
+  document.getElementById('footer-inject').innerHTML = FOOTER_HTML(true);
+
+  let articles = GJB.getData('articles', DEFAULT_ARTICLES);
+  let currentFilter = 'Tous';
+  const cats = ['Institutionnel','Formation','Partenariat','Projets','Culture','Sport'];
+  const emoji = { 'Institutionnel':'🏛️','Formation':'🎓','Partenariat':'🤝','Projets':'🚀','Culture':'🎭','Sport':'🏅' };
+  const colors = ['linear-gradient(135deg,#1A5C38,#0D3320)','linear-gradient(135deg,#D62828,#8B0000)','linear-gradient(135deg,#2C6E8A,#0A2535)','linear-gradient(135deg,#C97B00,#3D2500)','linear-gradient(135deg,#7B5EA7,#2D1B4E)','linear-gradient(135deg,#2A7A4F,#0A2B1A)'];
+
+  function renderArticles(list) {
+    const pub = list.filter(a=>a.statut==='publié');
+    if (!pub.length) { document.getElementById('articles-list').innerHTML = '<p style="color:#000000;padding:24px 0">Aucun article trouvé.</p>'; return; }
+    document.getElementById('articles-list').innerHTML = pub.map((a,i) => `
+      <div class="article-card reveal">
+        <div class="article-img" style="background:${colors[i%colors.length]}"><span>${emoji[a.categorie]||'📰'}</span></div>
+        <div class="article-body">
+          <div class="article-tags"><span class="tag tag-vert">${a.categorie}</span></div>
+          <h2>${a.titre}</h2>
+          <p>${a.contenu}</p>
+          <div class="article-meta"><span>📅 ${a.date}</span><span>✍️ ${a.auteur}</span></div>
+        </div>
+      </div>`).join('');
+    initReveal();
+  }
+
+  function filterArticles(btn, cat) {
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = cat;
+    const list = cat==='Tous' ? GJB.getData('articles',DEFAULT_ARTICLES) : GJB.getData('articles',DEFAULT_ARTICLES).filter(a=>a.categorie===cat);
+    renderArticles(list);
+  }
+
+  function searchArticles(q) {
+    const all = GJB.getData('articles',DEFAULT_ARTICLES);
+    const filtered = all.filter(a=>a.titre.toLowerCase().includes(q.toLowerCase())||a.contenu.toLowerCase().includes(q.toLowerCase()));
+    renderArticles(filtered);
+  }
+
+  // Sidebar cats
+  document.getElementById('cats').innerHTML = cats.map(c=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.05)"><span>${emoji[c]} ${c}</span><span style="color:#000000">${GJB.getData('articles',DEFAULT_ARTICLES).filter(a=>a.categorie===c).length}</span></div>`).join('');
+
+  // Recent
+  const recent = GJB.getData('articles',DEFAULT_ARTICLES).filter(a=>a.statut==='publié').slice(0,3);
+  document.getElementById('recent-list').innerHTML = recent.map(a=>`<div class="article-mini"><div class="mini-icon">${emoji[a.categorie]||'📰'}</div><div class="mini-body"><h4>${a.titre}</h4><p>${a.date}</p></div></div>`).join('');
+
+  renderArticles(GJB.getData('articles',DEFAULT_ARTICLES));
+</script>
+</body>
+</html>

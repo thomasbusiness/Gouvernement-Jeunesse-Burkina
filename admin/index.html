@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tableau de bord — Admin GJB</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-inject"></div>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onclick="toggleSidebar()" style="display:none;background:none;border:none;cursor:pointer;font-size:22px" id="menuToggle">☰</button>
+        <div class="topbar-title">📊 Tableau de bord</div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge">🟢 En ligne</span>
+        <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+        <a href="../index.html" target="_blank" style="font-size:13px;color:#1A5C38;font-weight:600;text-decoration:none">🌐 Voir le site</a>
+      </div>
+    </div>
+    <div class="admin-content">
+      <!-- Welcome -->
+      <div style="background:linear-gradient(135deg,#006B2E 0%,#2a8a20 25%,#6ab800 60%,#e8f500 100%);border-radius:16px;padding:28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;box-shadow:0 6px 24px rgba(0,107,46,.35)">
+        <div>
+          <h2 style="color:#000000;font-size:22px;margin-bottom:6px">Bonjour, Administrateur 👋</h2>
+          <p style="color:#000000;font-size:14px">Bienvenue sur le panneau d'administration du GJB — <span id="today-date"></span></p>
+        </div>
+        <a href="articles.html" class="btn-admin btn-admin-green" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2)">✏️ Nouvel article</a>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <!-- Charts row -->
+      <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px;margin-bottom:24px">
+        <!-- Recent articles -->
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">📰 Articles récents</div>
+            <a href="articles.html" class="btn-admin btn-admin-outline" style="font-size:12px;padding:7px 14px">Voir tout</a>
+          </div>
+          <table>
+            <thead><tr><th>Titre</th><th>Catégorie</th><th>Statut</th><th>Date</th></tr></thead>
+            <tbody id="recent-articles"></tbody>
+          </table>
+        </div>
+        <!-- Inscriptions récentes -->
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">📋 Inscriptions récentes</div><a href="inscriptions.html" class="btn-admin btn-admin-outline" style="font-size:12px;padding:7px 14px">Voir tout</a></div>
+          <div id="recent-inscriptions" style="padding:0 0 8px"></div>
+        </div>
+      </div>
+
+      <!-- Events + Quick actions -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">📅 Prochains événements</div><a href="evenements.html" class="btn-admin btn-admin-outline" style="font-size:12px;padding:7px 14px">Gérer</a></div>
+          <div id="upcoming-events" style="padding:8px 0"></div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">⚡ Actions rapides</div></div>
+          <div style="padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px" id="quick-actions">
+            <a href="articles.html" class="btn-admin btn-admin-green" style="flex-direction:column;padding:18px;text-align:center;gap:6px">📝<span style="font-size:12px">Nouvel article</span></a>
+            <a href="evenements.html" class="btn-admin" style="flex-direction:column;padding:18px;text-align:center;gap:6px;background:rgba(214,40,40,.1);color:var(--rouge)">📅<span style="font-size:12px">Nouvel événement</span></a>
+            <a href="medias.html" class="btn-admin" style="flex-direction:column;padding:18px;text-align:center;gap:6px;background:rgba(247,183,49,.12);color:#a07800">🖼️<span style="font-size:12px">Ajouter médias</span></a>
+            <a href="utilisateurs.html" class="btn-admin" style="flex-direction:column;padding:18px;text-align:center;gap:6px;background:rgba(59,130,246,.1);color:#2563eb">👤<span style="font-size:12px">Nouvel utilisateur</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+<script>
+  checkAuth();
+  document.getElementById('sidebar-inject').innerHTML = getSidebar('index.html');
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  const articles = DB.get('articles', DEFAULT_ARTICLES);
+  const events = DB.get('events', DEFAULT_EVENTS);
+  const users = DB.get('users', DEFAULT_USERS);
+  const inscriptions = DB.get('inscriptions', DEFAULT_INSCRIPTIONS);
+  const medias = DB.get('medias', DEFAULT_MEDIAS);
+
+  // Stats
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-card-info"><p>Articles publiés</p><div class="stat-num">${articles.filter(a=>a.statut==='publié').length}</div><div class="stat-trend up">↑ +2 ce mois</div></div><div class="stat-icon rouge">📰</div></div>
+    <div class="stat-card"><div class="stat-card-info"><p>Événements</p><div class="stat-num">${events.length}</div><div class="stat-trend up">↑ ${events.reduce((s,e)=>s+e.inscrits,0)} inscrits</div></div><div class="stat-icon vert">📅</div></div>
+    <div class="stat-card"><div class="stat-card-info"><p>Utilisateurs</p><div class="stat-num">${users.filter(u=>u.statut==='actif').length}</div><div class="stat-trend up">↑ actifs / ${users.length} total</div></div><div class="stat-icon or">👥</div></div>
+    <div class="stat-card"><div class="stat-card-info"><p>Inscriptions</p><div class="stat-num">${inscriptions.length}</div><div class="stat-trend up">↑ ${inscriptions.filter(i=>i.statut==='confirmé').length} confirmées</div></div><div class="stat-icon blue">📋</div></div>`;
+
+  // Recent articles
+  document.getElementById('recent-articles').innerHTML = articles.slice(0,4).map(a=>`
+    <tr><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.titre}</td>
+    <td><span class="badge badge-vert">${a.categorie}</span></td>
+    <td><span class="badge ${a.statut==='publié'?'badge-success':'badge-warning'}">${a.statut}</span></td>
+    <td style="color:#000000;font-size:12px">${a.date}</td></tr>`).join('');
+
+  // Recent inscriptions
+  document.getElementById('recent-inscriptions').innerHTML = inscriptions.slice(0,5).map(i=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid rgba(0,0,0,.05)">
+      <div><div style="font-size:13.5px;font-weight:600">${i.nom}</div><div style="font-size:11px;color:#000000">${i.evenement.substring(0,28)}...</div></div>
+      <span class="badge ${i.statut==='confirmé'?'badge-success':i.statut==='annulé'?'badge-danger':'badge-warning'}">${i.statut}</span>
+    </div>`).join('');
+
+  // Upcoming events
+  document.getElementById('upcoming-events').innerHTML = events.slice(0,3).map(ev=>`
+    <div style="display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid rgba(0,0,0,.05)">
+      <div style="background:linear-gradient(135deg,var(--rouge),#8B0000);width:44px;height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;background:linear-gradient(135deg,#006B2E,#6ab800)">
+        <div style="font-size:16px;font-weight:900;color:#000000;line-height:1">${ev.date.split('-')[2]}</div>
+        <div style="font-size:9px;color:#000000;text-transform:uppercase">mars</div>
+      </div>
+      <div><div style="font-size:13.5px;font-weight:600">${ev.titre.substring(0,35)}...</div><div style="font-size:12px;color:#000000">📍 ${ev.lieu} · 👥 ${ev.inscrits}</div></div>
+    </div>`).join('');
+
+  // Mobile menu
+  if (window.innerWidth < 900) document.getElementById('menuToggle').style.display='block';
+</script>
+</body>
+</html>

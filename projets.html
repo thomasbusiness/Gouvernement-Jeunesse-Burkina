@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projets & Programmes — GJB</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .projet-card { border-radius:16px; padding:32px; position:relative; overflow:hidden; transition:transform .3s; }
+  .projet-card:hover { transform:translateY(-6px); }
+  .projet-card:nth-child(1){background:linear-gradient(135deg,var(--rouge),#8B0000)}
+  .projet-card:nth-child(2){background:linear-gradient(135deg,var(--vert),#0A2E1A)}
+  .projet-card:nth-child(3){background:linear-gradient(135deg,#2C6E8A,#0A2535)}
+  .projet-card:nth-child(4){background:linear-gradient(135deg,#7B5EA7,#2D1B4E)}
+  .projet-card:nth-child(5){background:linear-gradient(135deg,#C97B00,#3D2500)}
+  .projet-card:nth-child(6){background:linear-gradient(135deg,#2A7A4F,#0A2B1A)}
+  .proj-icon { font-size:38px; margin-bottom:18px; }
+  .projet-card h3 { font-family:'Times New Roman',Times,serif; font-size:20px; color:white; font-weight:700; margin-bottom:10px; }
+  .projet-card p { font-size:13px; color:rgba(255,255,255,.65); line-height:1.65; }
+  .proj-progress { margin-top:22px; }
+  .prog-label { display:flex; justify-content:space-between; font-size:12px; color:rgba(255,255,255,.6); margin-bottom:6px; }
+  .prog-bar { height:4px; background:rgba(255,255,255,.15); border-radius:2px; }
+  .prog-fill { height:100%; border-radius:2px; background:rgba(255,255,255,.8); }
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+<div class="page-header">
+  <div class="page-header-bg"></div><div class="page-header-pattern"></div>
+  <div class="page-header-content">
+    <div class="page-breadcrumb"><a href="index.html">Accueil</a> › Projets</div>
+    <h1 class="page-title">Projets & <span class="accent">Programmes</span></h1>
+    <p class="page-subtitle">Des initiatives concrètes pour transformer la réalité des jeunes burkinabè dans tous les secteurs.</p>
+  </div>
+</div>
+<section class="content" style="background:linear-gradient(160deg,#1a0303 0%,#1a0e00 40%,#001a0a 100%);position:relative">
+  <div class="section-label" style="color:var(--or)"><span style="background:var(--or);width:24px;height:2px;display:inline-block;margin-right:10px"></span>Nos Initiatives</div>
+  <h2 class="section-title" style="color:white">6 domaines <span style="color:var(--or)">d'action</span></h2>
+  <p class="section-desc" style="color:rgba(255,255,255,.5)">Chaque programme est conçu pour répondre aux besoins réels des jeunes burkinabè.</p>
+  <div class="grid-3 reveal">
+    <div class="projet-card"><div class="proj-icon">💼</div><h3>Emploi & Entrepreneuriat</h3><p>Programme d'accompagnement à l'insertion professionnelle et au développement des PME jeunes.</p><div class="proj-progress"><div class="prog-label"><span>Avancement</span><span>75%</span></div><div class="prog-bar"><div class="prog-fill" style="width:75%"></div></div></div></div>
+    <div class="projet-card"><div class="proj-icon">📚</div><h3>Éducation & Formation</h3><p>Bourses, formations techniques et alphabétisation numérique pour les jeunes défavorisés.</p><div class="proj-progress"><div class="prog-label"><span>Avancement</span><span>60%</span></div><div class="prog-bar"><div class="prog-fill" style="width:60%"></div></div></div></div>
+    <div class="projet-card"><div class="proj-icon">🌊</div><h3>Environnement & Eau</h3><p>Actions de reboisement, sensibilisation écologique et accès à l'eau potable dans les zones rurales.</p><div class="proj-progress"><div class="prog-label"><span>Avancement</span><span>45%</span></div><div class="prog-bar"><div class="prog-fill" style="width:45%"></div></div></div></div>
+    <div class="projet-card"><div class="proj-icon">🏥</div><h3>Santé des Jeunes</h3><p>Sensibilisation à la santé reproductive, VIH/SIDA, santé mentale et accès aux soins.</p><div class="proj-progress"><div class="prog-label"><span>Avancement</span><span>80%</span></div><div class="prog-bar"><div class="prog-fill" style="width:80%"></div></div></div></div>
+    <div class="projet-card"><div class="proj-icon">🎭</div><h3>Culture & Arts</h3><p>Valorisation des arts traditionnels burkinabè et soutien aux jeunes artistes émergents.</p><div class="proj-progress"><div class="prog-label"><span>Avancement</span><span>55%</span></div><div class="prog-bar"><div class="prog-fill" style="width:55%"></div></div></div></div>
+    <div class="projet-card"><div class="proj-icon">🏅</div><h3>Sport & Cohésion</h3><p>Tournois sportifs interrégionaux pour renforcer la paix et l'unité nationale parmi les jeunes.</p><div class="proj-progress"><div class="prog-label"><span>Avancement</span><span>70%</span></div><div class="prog-bar"><div class="prog-fill" style="width:70%"></div></div></div></div>
+  </div>
+</section>
+<div id="footer-inject"></div>
+<button class="back-top" id="backTop">↑</button>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('nav-inject').innerHTML = NAV_HTML_ROOT;
+  document.getElementById('footer-inject').innerHTML = FOOTER_HTML(true);
+</script>
+</body>
+</html>

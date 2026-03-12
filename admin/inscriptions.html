@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inscriptions — Admin GJB</title>
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-inject"></div>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div class="topbar-title">📋 Gestion des Inscriptions</div>
+      <div class="topbar-right">
+        <button class="btn-admin btn-admin-outline" onclick="exportCSV()">📥 Exporter CSV</button>
+      </div>
+    </div>
+    <div class="admin-content">
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px" id="insc-stats"></div>
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">Inscriptions (<span id="insc-count">0</span>)</div>
+          <div class="table-actions">
+            <select id="filter-statut" onchange="renderInscriptions()" style="padding:9px 12px;border:1.5px solid rgba(0,0,0,.1);border-radius:8px;font-size:13px;font-family:"Times New Roman",Times,serif;background:white;outline:none">
+              <option value="">Tous les statuts</option>
+              <option value="confirmé">Confirmées</option>
+              <option value="en attente">En attente</option>
+              <option value="annulé">Annulées</option>
+            </select>
+            <input class="search-input" placeholder="🔍 Rechercher..." oninput="renderInscriptions(this.value)">
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Nom</th><th>Email</th><th>Événement</th><th>Date inscription</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody id="insc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+<script>
+  checkAuth();
+  document.getElementById('sidebar-inject').innerHTML = getSidebar('inscriptions.html');
+
+  function getInscriptions() { return DB.get('inscriptions', DEFAULT_INSCRIPTIONS); }
+  const statusBadge = { 'confirmé':'badge-success','en attente':'badge-warning','annulé':'badge-danger' };
+
+  function renderStats() {
+    const list = getInscriptions();
+    document.getElementById('insc-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-card-info"><p>Total</p><div class="stat-num">${list.length}</div></div><div class="stat-icon blue">📋</div></div>
+      <div class="stat-card"><div class="stat-card-info"><p>Confirmées</p><div class="stat-num">${list.filter(i=>i.statut==='confirmé').length}</div></div><div class="stat-icon vert">✅</div></div>
+      <div class="stat-card"><div class="stat-card-info"><p>En attente</p><div class="stat-num">${list.filter(i=>i.statut==='en attente').length}</div></div><div class="stat-icon or">⏳</div></div>
+      <div class="stat-card"><div class="stat-card-info"><p>Annulées</p><div class="stat-num">${list.filter(i=>i.statut==='annulé').length}</div></div><div class="stat-icon rouge">❌</div></div>`;
+  }
+
+  function renderInscriptions(search = '') {
+    const filterStatut = document.getElementById('filter-statut').value;
+    let list = getInscriptions();
+    if (filterStatut) list = list.filter(i => i.statut === filterStatut);
+    if (search) list = list.filter(i => i.nom.toLowerCase().includes(search.toLowerCase()) || i.email.toLowerCase().includes(search.toLowerCase()) || i.evenement.toLowerCase().includes(search.toLowerCase()));
+    document.getElementById('insc-count').textContent = list.length;
+    document.getElementById('insc-tbody').innerHTML = list.map(i => `
+      <tr>
+        <td><strong>${i.nom}</strong></td>
+        <td style="font-size:13px;color:#000000">${i.email}</td>
+        <td style="font-size:13px">${i.evenement}</td>
+        <td style="font-size:12px;color:#000000">${i.date}</td>
+        <td><span class="badge ${statusBadge[i.statut]||'badge-info'}">${i.statut}</span></td>
+        <td><div class="action-btns">
+          ${i.statut==='en attente'?`<button class="btn-sm btn-sm-edit" onclick="setStatut(${i.id},'confirmé')">✅ Confirmer</button>`:''}
+          ${i.statut!=='annulé'?`<button class="btn-sm btn-sm-view" onclick="setStatut(${i.id},'annulé')">⛔ Annuler</button>`:''}
+          <button class="btn-sm btn-sm-del" onclick="deleteInscription(${i.id})">🗑️</button>
+        </div></td>
+      </tr>`).join('');
+  }
+
+  function setStatut(id, statut) {
+    const list = getInscriptions();
+    const idx = list.findIndex(i => i.id === id);
+    if (idx !== -1) { list[idx].statut = statut; DB.set('inscriptions', list); showToast('✅ Statut mis à jour !'); renderStats(); renderInscriptions(); }
+  }
+
+  function deleteInscription(id) {
+    confirmDelete(() => {
+      DB.set('inscriptions', getInscriptions().filter(i => i.id !== id));
+      showToast('🗑️ Inscription supprimée.');
+      renderStats(); renderInscriptions();
+    });
+  }
+
+  function exportCSV() {
+    const list = getInscriptions();
+    const rows = [['Nom','Email','Événement','Date','Statut'], ...list.map(i => [i.nom, i.email, i.evenement, i.date, i.statut])];
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = 'inscriptions_gjb.csv'; a.click();
+    showToast('📥 Export CSV téléchargé !');
+  }
+
+  renderStats(); renderInscriptions();
+</script>
+</body>
+</html>

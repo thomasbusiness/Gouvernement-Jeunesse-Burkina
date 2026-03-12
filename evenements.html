@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Événements — GJB</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .event-big { background:white; border-radius:16px; overflow:hidden; border:1px solid rgba(0,0,0,.06); margin-bottom:24px; display:flex; transition:all .25s; cursor:pointer; }
+  .event-big:hover { box-shadow:0 12px 40px rgba(0,0,0,.1); transform:translateY(-3px); }
+  .event-banner { width:200px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; position:relative; }
+  .event-banner.red { background:linear-gradient(135deg,var(--rouge),#8B0000); }
+  .event-banner.green { background:linear-gradient(135deg,var(--vert),#0A2E1A); }
+  .event-banner.blue { background:linear-gradient(135deg,#2C6E8A,#0A2535); }
+  .event-banner.purple { background:linear-gradient(135deg,#7B5EA7,#2D1B4E); }
+  .event-big-day { font-family:"Times New Roman",Times,serif; font-size:64px; color:white; line-height:1; }
+  .event-big-month { font-size:16px; font-weight:700; color:rgba(255,255,255,.7); text-transform:uppercase; letter-spacing:1px; }
+  .event-big-body { padding:28px; flex:1; }
+  .ev-type { font-size:11px; font-weight:700; color:var(--vert); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+  .event-big-body h2 { font-family:'Times New Roman',Times,serif; font-size:22px; font-weight:700; margin-bottom:10px; }
+  .event-big-body p { font-size:14px; color:#000000; line-height:1.7; margin-bottom:16px; }
+  .event-details { display:flex; gap:20px; flex-wrap:wrap; }
+  .ev-detail { display:flex; align-items:center; gap:6px; font-size:13px; color:#000000; }
+  .inscrire-btn { margin-top:20px; }
+  @media(max-width:600px){.event-big{flex-direction:column}.event-banner{width:100%;height:100px;flex-direction:row;gap:12px}.event-big-day{font-size:40px}}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+<div class="page-header">
+  <div class="page-header-bg"></div><div class="page-header-pattern"></div>
+  <div class="page-header-content">
+    <div class="page-breadcrumb"><a href="index.html">Accueil</a> › Événements</div>
+    <h1 class="page-title">Agenda des <span class="accent">Événements</span></h1>
+    <p class="page-subtitle">Participez aux activités, formations et rendez-vous du GJB dans tout le Burkina Faso.</p>
+  </div>
+</div>
+<section class="content" style="background:linear-gradient(160deg,#FDF8F0 0%,#F0FAF4 100%)">
+  <div id="events-list" class="reveal"></div>
+</section>
+<div id="footer-inject"></div>
+<button class="back-top" id="backTop">↑</button>
+
+<!-- Modal Inscription -->
+<div class="modal-overlay" id="inscModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px">
+  <div style="background:white;border-radius:16px;max-width:480px;width:100%;padding:36px">
+    <h3 style="font-family:'Times New Roman',Times,serif;font-size:22px;margin-bottom:6px">S'inscrire à l'événement</h3>
+    <p style="color:#000000;font-size:14px;margin-bottom:24px" id="modal-ev-name"></p>
+    <div class="form-group"><label>Nom complet</label><input type="text" id="insc-nom" placeholder="Votre nom"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="insc-email" placeholder="votre@email.com"></div>
+    <div class="form-group"><label>Téléphone</label><input type="tel" id="insc-tel" placeholder="+226 XX XX XX XX"></div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button onclick="submitInscription()" style="flex:1;background:var(--vert);color:white;padding:13px;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:"Times New Roman",Times,serif">Confirmer l'inscription</button>
+      <button onclick="closeModal()" style="padding:13px 20px;border:1.5px solid rgba(0,0,0,.1);border-radius:8px;background:white;cursor:pointer;font-family:"Times New Roman",Times,serif;font-size:14px">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('nav-inject').innerHTML = NAV_HTML_ROOT;
+  document.getElementById('footer-inject').innerHTML = FOOTER_HTML(true);
+
+  const banners = ['red','green','blue','purple'];
+  let currentEvent = '';
+
+  function renderEvents() {
+    const events = GJB.getData('events', DEFAULT_EVENTS);
+    document.getElementById('events-list').innerHTML = events.map((ev,i) => `
+      <div class="event-big">
+        <div class="event-banner ${banners[i%banners.length]}">
+          <div class="event-big-day">${ev.date.split('-')[2]}</div>
+          <div class="event-big-month">${['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'][parseInt(ev.date.split('-')[1])-1]}</div>
+        </div>
+        <div class="event-big-body">
+          <div class="ev-type">${ev.type}</div>
+          <h2>${ev.titre}</h2>
+          <p>Rejoignez-nous pour cet événement exceptionnel organisé par le GJB.</p>
+          <div class="event-details">
+            <div class="ev-detail">📅 ${ev.date}</div>
+            <div class="ev-detail">📍 ${ev.lieu}</div>
+            <div class="ev-detail">👥 ${ev.inscrits} inscrits</div>
+          </div>
+          <div class="inscrire-btn"><button onclick="openInscription('${ev.titre}')" class="btn btn-green">S'inscrire →</button></div>
+        </div>
+      </div>`).join('');
+  }
+
+  function openInscription(titre) {
+    currentEvent = titre;
+    document.getElementById('modal-ev-name').textContent = titre;
+    document.getElementById('inscModal').style.display = 'flex';
+  }
+  function closeModal() { document.getElementById('inscModal').style.display = 'none'; }
+  function submitInscription() {
+    const nom = document.getElementById('insc-nom').value;
+    const email = document.getElementById('insc-email').value;
+    if (!nom || !email) { showToast('Veuillez remplir tous les champs', 'error'); return; }
+    // Save inscription
+    const inscriptions = GJB.getData('inscriptions', DEFAULT_INSCRIPTIONS);
+    inscriptions.push({ id: Date.now(), nom, email, evenement: currentEvent, date: new Date().toISOString().split('T')[0], statut: 'en attente' });
+    GJB.setData('inscriptions', inscriptions);
+    closeModal();
+    showToast('✅ Inscription soumise ! Vous recevrez une confirmation.');
+    renderEvents();
+  }
+
+  renderEvents();
+</script>
+</body>
+</html>

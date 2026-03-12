@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galerie — GJB</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .gal-item{border-radius:12px;overflow:hidden;aspect-ratio:1;position:relative;cursor:pointer;background:#1a2a1a}
+  .gal-thumb{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+  .gal-item:hover .gal-thumb{transform:scale(1.06)}
+  .gal-thumb-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:52px;transition:transform .4s}
+  .gal-item:hover .gal-thumb-placeholder{transform:scale(1.06)}
+  .gal-video-wrap{width:100%;height:100%;position:relative;background:#111}
+  .gal-video-wrap img{width:100%;height:100%;object-fit:cover;opacity:.85;display:block}
+  .gal-video-nothumb{width:100%;height:100%;background:linear-gradient(135deg,#1a3a1a,#006B2E);display:flex;align-items:center;justify-content:center;font-size:52px}
+  .gal-play-btn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .gal-play-btn div{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:transform .2s}
+  .gal-item:hover .gal-play-btn div{transform:scale(1.12)}
+  .gal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);display:flex;align-items:flex-end;padding:14px;transition:background .3s}
+  .gal-item:hover .gal-overlay{background:rgba(0,0,0,.48)}
+  .gal-caption{color:white;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .gal-item:hover .gal-caption{opacity:1}
+  .gal-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:white;font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;backdrop-filter:blur(4px)}
+  .filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+  .filter-btn{padding:8px 18px;border-radius:100px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);font-size:13px;font-weight:600;cursor:pointer;font-family:"Times New Roman",Times,serif;transition:all .2s;color:rgba(255,255,255,.7)}
+  .filter-btn.active,.filter-btn:hover{background:linear-gradient(135deg,var(--rouge),var(--or),var(--vert));color:white;border-color:transparent}
+  .gal-empty{text-align:center;padding:60px 20px;color:rgba(255,255,255,.4);grid-column:1/-1}
+  .gal-empty .ei{font-size:52px;margin-bottom:12px}
+  /* Lightbox */
+  .lb-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+  .lb-overlay.open{opacity:1;pointer-events:all}
+  .lb-box{max-width:90vw;max-height:90vh;position:relative;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .lb-img{max-width:85vw;max-height:78vh;border-radius:12px;object-fit:contain;display:block}
+  .lb-iframe{width:80vw;max-width:900px;aspect-ratio:16/9;border:none;border-radius:12px}
+  .lb-caption{color:white;font-size:15px;font-weight:600;text-align:center}
+  .lb-sub{color:rgba(255,255,255,.6);font-size:12px;text-align:center;margin-top:-6px}
+  .lb-close{position:fixed;top:18px;right:22px;font-size:32px;color:white;cursor:pointer;line-height:1;z-index:10000;transition:transform .2s}
+  .lb-close:hover{transform:scale(1.15)}
+  .lb-nav{position:fixed;top:50%;transform:translateY(-50%);font-size:38px;color:rgba(255,255,255,.7);cursor:pointer;padding:12px;z-index:10000;transition:all .2s;user-select:none}
+  .lb-nav:hover{color:white;background:rgba(255,255,255,.1);border-radius:8px}
+  #lb-prev{left:8px} #lb-next{right:8px}
+  @media(max-width:600px){.gal-grid{grid-template-columns:repeat(2,1fr)}.lb-iframe{width:95vw}.lb-nav{display:none}}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+<div class="page-header">
+  <div class="page-header-bg"></div><div class="page-header-pattern"></div>
+  <div class="page-header-content">
+    <div class="page-breadcrumb"><a href="index.html">Accueil</a> › Galerie</div>
+    <h1 class="page-title">Notre <span class="accent">Galerie</span></h1>
+    <p class="page-subtitle">Revivez les moments forts du GJB à travers photos et vidéos.</p>
+  </div>
+</div>
+
+<section class="content" style="background:linear-gradient(160deg,#0D0D0D 0%,#0a1a0e 100%)">
+  <div class="filter-bar reveal" id="filter-bar">
+    <button class="filter-btn active" onclick="setFilter(this,'tout')">Tout</button>
+  </div>
+  <div class="gal-grid reveal" id="gal-grid"></div>
+</section>
+
+<!-- Lightbox -->
+<div class="lb-overlay" id="lb-overlay" onclick="closeLB(event)">
+  <span class="lb-close" onclick="closeLB()">✕</span>
+  <span class="lb-nav" id="lb-prev" onclick="lbNav(-1)">‹</span>
+  <span class="lb-nav" id="lb-next" onclick="lbNav(1)">›</span>
+  <div class="lb-box">
+    <img class="lb-img" id="lb-img" src="" alt="" style="display:none">
+    <iframe class="lb-iframe" id="lb-iframe" src="" allowfullscreen style="display:none"></iframe>
+    <div class="lb-caption" id="lb-caption"></div>
+    <div class="lb-sub" id="lb-sub"></div>
+  </div>
+</div>
+
+<div id="footer-inject"></div>
+<button class="back-top" id="backTop">↑</button>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('nav-inject').innerHTML = NAV_HTML_ROOT;
+  document.getElementById('footer-inject').innerHTML = FOOTER_HTML(true);
+
+  // ── Données statiques de secours (si aucun media admin) ──
+  var DEFAULT_MEDIAS = [
+    {id:1,nom:'Forum National 2024',type:'photo',categorie:'Conférence',emoji:'🏛️',color:'linear-gradient(135deg,#1A5C38,#0D3320)',date:'2024-11-15',src:'',url:'',desc:''},
+    {id:2,nom:'Conférence de presse',type:'photo',categorie:'Communication',emoji:'🎤',color:'linear-gradient(135deg,#D62828,#8B1010)',date:'2025-01-20',src:'',url:'',desc:''},
+    {id:3,nom:'Journée reboisement',type:'photo',categorie:'Environnement',emoji:'🌿',color:'linear-gradient(135deg,#C97B00,#5A3500)',date:'2025-02-05',src:'',url:'',desc:''},
+    {id:4,nom:'Remise de bourses',type:'photo',categorie:'Éducation',emoji:'🎓',color:'linear-gradient(135deg,#2C6E8A,#0A2535)',date:'2025-02-18',src:'',url:'',desc:''},
+    {id:5,nom:'Festival culturel',type:'video',categorie:'Culture',emoji:'🎭',color:'linear-gradient(135deg,#7B5EA7,#2D1B4E)',date:'2025-03-01',src:'',url:'',desc:''},
+    {id:6,nom:'Tournoi sportif',type:'photo',categorie:'Sport',emoji:'⚽',color:'linear-gradient(135deg,#2A7A4F,#0A2B1A)',date:'2025-03-10',src:'',url:'',desc:''},
+    {id:7,nom:'Signature partenariat',type:'photo',categorie:'Institution',emoji:'🤝',color:'linear-gradient(135deg,#4A1942,#1A0A18)',date:'2025-03-15',src:'',url:'',desc:''},
+    {id:8,nom:'Atelier innovation',type:'photo',categorie:'Formation',emoji:'💡',color:'linear-gradient(135deg,#1A3C6E,#0A152A)',date:'2025-03-20',src:'',url:'',desc:''},
+    {id:9,nom:'Nuit des talents',type:'photo',categorie:'Culture',emoji:'🎵',color:'linear-gradient(135deg,#6E3A1A,#2A1500)',date:'2025-04-01',src:'',url:'',desc:''}
+  ];
+
+  // ── Chargement des médias ──
+  var allMedias = [];
+  try {
+    var raw = localStorage.getItem('gjb_medias_v2');
+    allMedias = raw ? JSON.parse(raw) : DEFAULT_MEDIAS.map(function(m){return Object.assign({},m);});
+  } catch(e) {
+    allMedias = DEFAULT_MEDIAS.map(function(m){return Object.assign({},m);});
+  }
+
+  var curFilter = 'tout';
+  var filteredItems = [];
+  var lbIdx = 0;
+
+  // ── Filtres ──
+  function buildFilters() {
+    var cats = ['tout'];
+    var hasPh = false, hasVid = false;
+    allMedias.forEach(function(m) {
+      if (m.type === 'photo') hasPh = true;
+      if (m.type === 'video') hasVid = true;
+      if (m.categorie && cats.indexOf(m.categorie) === -1) cats.push(m.categorie);
+    });
+    var bar = document.getElementById('filter-bar');
+    var btns = '<button class="filter-btn active" onclick="setFilter(this,\'tout\')">Tout</button>';
+    if (hasPh) btns += '<button class="filter-btn" onclick="setFilter(this,\'photo\')">📸 Photos</button>';
+    if (hasVid) btns += '<button class="filter-btn" onclick="setFilter(this,\'video\')">🎬 Vidéos</button>';
+    cats.slice(1).forEach(function(c) {
+      btns += '<button class="filter-btn" onclick="setFilter(this,\'' + c.replace(/'/g,"\\'") + '\')">' + c + '</button>';
+    });
+    bar.innerHTML = btns;
+  }
+
+  function setFilter(btn, f) {
+    curFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    renderGrid();
+  }
+
+  // ── YouTube helpers ──
+  function ytThumb(url) {
+    var m = url ? url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/) : null;
+    return m ? 'https://img.youtube.com/vi/' + m[1] + '/mqdefault.jpg' : '';
+  }
+  function ytEmbed(url) {
+    var m = url ? url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/) : null;
+    return m ? 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1' : '';
+  }
+  function vmEmbed(url) {
+    var m = url ? url.match(/vimeo\.com\/(\d+)/) : null;
+    return m ? 'https://player.vimeo.com/video/' + m[1] + '?autoplay=1' : '';
+  }
+  function getEmbed(url) { return ytEmbed(url) || vmEmbed(url) || url || ''; }
+
+  // ── Rendu grille ──
+  function renderGrid() {
+    var list = allMedias;
+    if (curFilter === 'photo') list = list.filter(function(m){return m.type==='photo';});
+    else if (curFilter === 'video') list = list.filter(function(m){return m.type==='video';});
+    else if (curFilter !== 'tout') list = list.filter(function(m){return m.categorie===curFilter;});
+    filteredItems = list;
+
+    var grid = document.getElementById('gal-grid');
+    if (!list.length) {
+      grid.innerHTML = '<div class="gal-empty"><div class="ei">🖼️</div><p style="color:rgba(255,255,255,.45);font-size:14px">Aucun média dans cette catégorie.</p></div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function(m, i) {
+      var thumbHtml, badge;
+      if (m.type === 'video') {
+        badge = '<div class="gal-badge">🎬 Vidéo</div>';
+        var t = ytThumb(m.url || '');
+        thumbHtml = '<div class="gal-video-wrap">' +
+          (t ? '<img src="' + t + '" alt="' + escH(m.nom||'') + '">' : '<div class="gal-video-nothumb">🎬</div>') +
+          '<div class="gal-play-btn"><div>▶</div></div></div>';
+      } else {
+        badge = '';
+        if (m.src) {
+          thumbHtml = '<img class="gal-thumb" src="' + m.src + '" alt="' + escH(m.nom||'') + '">';
+        } else {
+          thumbHtml = '<div class="gal-thumb-placeholder" style="background:' + (m.color||'linear-gradient(135deg,#1a2a1a,#0D3320)') + '">' + (m.emoji||'🖼️') + '</div>';
+        }
+      }
+      return '<div class="gal-item" onclick="openLB(' + i + ')">' +
+        thumbHtml + badge +
+        '<div class="gal-overlay"><div class="gal-caption">' + escH(m.nom||'') + '</div></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function escH(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  // ── Lightbox ──
+  function openLB(i) {
+    lbIdx = i;
+    showLB();
+    document.getElementById('lb-overlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function showLB() {
+    var m = filteredItems[lbIdx];
+    if (!m) return;
+    var img = document.getElementById('lb-img');
+    var ifrm = document.getElementById('lb-iframe');
+    document.getElementById('lb-caption').textContent = m.nom || '';
+    document.getElementById('lb-sub').textContent = (m.categorie||'') + (m.date ? '  ·  ' + m.date : '') + (m.desc ? '  —  ' + m.desc : '');
+    document.getElementById('lb-prev').style.display = filteredItems.length > 1 ? '' : 'none';
+    document.getElementById('lb-next').style.display = filteredItems.length > 1 ? '' : 'none';
+    if (m.type === 'video') {
+      img.style.display = 'none'; img.src = '';
+      ifrm.style.display = 'block';
+      ifrm.src = getEmbed(m.url || '');
+    } else {
+      ifrm.style.display = 'none'; ifrm.src = '';
+      if (m.src) {
+        img.src = m.src; img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+    }
+  }
+
+  function closeLB(e) {
+    if (e && e.target !== document.getElementById('lb-overlay') && e.type !== 'click') return;
+    if (e && e.target !== document.getElementById('lb-overlay')) return;
+    document.getElementById('lb-overlay').classList.remove('open');
+    document.getElementById('lb-iframe').src = '';
+    document.body.style.overflow = '';
+  }
+  // Also allow clicking close button
+  document.getElementById('lb-overlay').addEventListener('click', function(e){
+    if(e.target === this) closeLB(e);
+  });
+
+  function lbNav(dir) {
+    lbIdx = (lbIdx + dir + filteredItems.length) % filteredItems.length;
+    document.getElementById('lb-iframe').src = '';
+    showLB();
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('lb-overlay').classList.contains('open')) return;
+    if (e.key === 'Escape') { document.getElementById('lb-overlay').classList.remove('open'); document.getElementById('lb-iframe').src=''; document.body.style.overflow=''; }
+    if (e.key === 'ArrowLeft') lbNav(-1);
+    if (e.key === 'ArrowRight') lbNav(1);
+  });
+
+  // ── Init ──
+  buildFilters();
+  renderGrid();
+</script>
+</body>
+</html>

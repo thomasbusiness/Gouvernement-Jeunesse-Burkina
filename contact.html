@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — GJB</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .contact-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:56px;align-items:start}
+  .contact-item{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+  .ci-icon{width:44px;height:44px;border-radius:10px;background:var(--vert);color:white;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .ci-text strong{display:block;font-size:14px;margin-bottom:2px}
+  .ci-text span{font-size:13px;color:#000000}
+  .social-links{display:flex;gap:10px;margin-top:28px}
+  .soc{width:44px;height:44px;border-radius:10px;background:var(--noir);color:white;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;transition:background .2s}
+  .soc:hover{background:var(--vert)}
+  .cf-box{background:linear-gradient(160deg,#FFFFFF 0%,#F8FDF9 100%);border-radius:20px;padding:40px;box-shadow:0 4px 40px rgba(0,0,0,.07)}
+  .cf-box h3{font-family:'Times New Roman',Times,serif;font-size:22px;font-weight:700;margin-bottom:24px}
+  @media(max-width:768px){.contact-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="nav-inject"></div>
+<div class="page-header">
+  <div class="page-header-bg"></div><div class="page-header-pattern"></div>
+  <div class="page-header-content">
+    <div class="page-breadcrumb"><a href="index.html">Accueil</a> › Contact</div>
+    <h1 class="page-title">Nous <span class="accent">Contacter</span></h1>
+    <p class="page-subtitle">Une question, une proposition de partenariat ou souhaitez-vous rejoindre le GJB ? Écrivez-nous !</p>
+  </div>
+</div>
+<section class="content" style="background:linear-gradient(160deg,#FDF8F0 0%,#F0FAF4 100%)">
+  <div class="contact-grid reveal">
+    <div>
+      <div class="section-label">Coordonnées</div>
+      <h2 class="section-title">Parlons de <span class="accent">vous</span></h2>
+      <p style="color:#000000;font-size:15px;line-height:1.7;margin-bottom:32px">Nous sommes disponibles pour répondre à vos questions et accueillir vos propositions.</p>
+      <div class="contact-item"><div class="ci-icon">📍</div><div class="ci-text"><strong>Adresse</strong><span>Ouagadougou, Burkina Faso</span></div></div>
+      <div class="contact-item"><div class="ci-icon">📞</div><div class="ci-text"><strong>Téléphone</strong><span>+226 XX XX XX XX</span></div></div>
+      <div class="contact-item"><div class="ci-icon">✉️</div><div class="ci-text"><strong>Email</strong><span>contact@gouvernementjeunesse.bf</span></div></div>
+      <div class="contact-item"><div class="ci-icon">🕐</div><div class="ci-text"><strong>Heures d'ouverture</strong><span>Lun – Ven : 8h – 17h</span></div></div>
+      <div class="social-links">
+        <a href="#" class="soc">f</a>
+        <a href="#" class="soc">𝕏</a>
+        <a href="#" class="soc">📷</a>
+        <a href="#" class="soc">▶</a>
+        <a href="#" class="soc">💬</a>
+      </div>
+    </div>
+    <div class="cf-box">
+      <h3>Envoyer un message ✉️</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Prénom</label><input type="text" placeholder="Votre prénom" id="cf-prenom"></div>
+        <div class="form-group"><label>Nom</label><input type="text" placeholder="Votre nom" id="cf-nom"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="votre@email.com" id="cf-email"></div>
+      <div class="form-group"><label>Objet</label>
+        <select id="cf-objet">
+          <option value="">Sélectionner un objet</option>
+          <option>Demande d'information</option>
+          <option>Proposition de partenariat</option>
+          <option>Rejoindre le GJB</option>
+          <option>Média / Presse</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea placeholder="Décrivez votre demande..." id="cf-msg" style="min-height:130px"></textarea></div>
+      <button class="btn btn-green" style="width:100%;justify-content:center;padding:14px" onclick="sendContact()">Envoyer le message ✉️</button>
+    </div>
+  </div>
+</section>
+<div id="footer-inject"></div>
+<button class="back-top" id="backTop">↑</button>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById('nav-inject').innerHTML = NAV_HTML_ROOT;
+  document.getElementById('footer-inject').innerHTML = FOOTER_HTML(true);
+  function sendContact() {
+    const prenom = document.getElementById('cf-prenom').value;
+    const email = document.getElementById('cf-email').value;
+    const msg = document.getElementById('cf-msg').value;
+    if (!prenom || !email || !msg) { showToast('Veuillez remplir tous les champs', 'error'); return; }
+    showToast('✅ Message envoyé avec succès ! Nous vous répondrons sous 48h.');
+    ['cf-prenom','cf-nom','cf-email','cf-msg'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('cf-objet').value='';
+  }
+</script>
+</body>
+</html>

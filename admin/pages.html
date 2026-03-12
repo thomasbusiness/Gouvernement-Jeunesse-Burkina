@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pages du site — Admin GJB</title>
+<link rel="stylesheet" href="../css/admin.css">
+<style>
+/* PAGE CARDS */
+.page-card{background:white;border-radius:14px;padding:20px 22px;border:1px solid rgba(0,0,0,.07);display:flex;align-items:center;justify-content:space-between;transition:all .2s;margin-bottom:10px;gap:14px}
+.page-card:hover{box-shadow:0 5px 22px rgba(0,0,0,.08);border-color:rgba(0,145,63,.2)}
+.page-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.page-info{flex:1;min-width:0}
+.page-info h3{font-size:14px;font-weight:700;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.page-info p{font-size:12px;color:#000000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-acts{display:flex;gap:8px;flex-shrink:0;align-items:center;flex-wrap:wrap}
+.mod-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--vert)}
+
+/* RICH EDITOR */
+.editor-wrap{background:white;border-radius:16px;padding:28px;border:1px solid rgba(0,0,0,.06);display:none;margin-top:20px}
+.editor-wrap.open{display:block}
+.editor-tabs{display:flex;gap:0;border-bottom:2px solid rgba(0,0,0,.08);margin-bottom:20px}
+.etab{padding:10px 20px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:600;font-family:"Times New Roman",Times,serif;color:#000000;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .18s}
+.etab.active{color:var(--vert);border-bottom-color:var(--vert)}
+.etab-p{display:none}
+.etab-p.active{display:block}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:4px;flex-wrap:wrap;padding:10px 12px;background:#f8fdf9;border:1.5px solid rgba(0,0,0,.09);border-bottom:none;border-radius:10px 10px 0 0;align-items:center}
+.tb{padding:6px 11px;border:1.5px solid rgba(0,0,0,.1);border-radius:6px;background:white;cursor:pointer;font-size:12px;font-weight:700;font-family:"Times New Roman",Times,serif;transition:all .15s;color:#000000}
+.tb:hover{background:var(--vert);color:#000000;border-color:var(--vert)}
+.tb.sep{width:1px;height:24px;background:rgba(0,0,0,.12);border:none;padding:0;cursor:default;border-radius:0;margin:0 4px}
+.tb.sep:hover{background:rgba(0,0,0,.12)}
+.tb-color{width:26px;height:26px;padding:0;border-radius:4px;cursor:pointer;border:1.5px solid rgba(0,0,0,.15)}
+
+/* EDITOR AREA */
+.rich-editor{min-height:280px;padding:18px;border:1.5px solid rgba(0,0,0,.1);border-radius:0 0 10px 10px;font-size:14px;line-height:1.75;outline:none;background:white;overflow-y:auto}
+.rich-editor:focus{border-color:var(--vert)}
+.rich-editor h1,.rich-editor h2,.rich-editor h3{font-family:'Times New Roman',Times,serif;color:#111;margin:14px 0 8px}
+.rich-editor h2{font-size:22px}
+.rich-editor h3{font-size:17px}
+.rich-editor p{margin:0 0 8px}
+.rich-editor ul,.rich-editor ol{padding-left:22px;margin-bottom:8px}
+.rich-editor blockquote{border-left:4px solid var(--vert);padding:8px 16px;margin:10px 0;color:#000000;background:#f8fdf9;border-radius:0 8px 8px 0}
+.rich-editor a{color:var(--vert);text-decoration:underline}
+.rich-editor img{max-width:100%;border-radius:8px;margin:6px 0}
+.char-count{font-size:11px;color:#000000;text-align:right;margin-top:4px}
+
+/* MEDIA PICKER */
+.media-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:300px;overflow-y:auto;padding:4px}
+
+/* TEAM MEMBER EDITOR */
+.mb-card{background:white;border:1.5px solid rgba(0,0,0,.08);border-radius:12px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:80px 1fr 1fr 1fr auto;gap:12px;align-items:start}
+.mb-photo-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mb-photo-prev{width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid rgba(0,145,63,.3);background:#f0f4f0;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;cursor:pointer;transition:border-color .2s}
+.mb-photo-prev:hover{border-color:var(--vert)}
+.mb-photo-prev img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.mb-photo-btn{font-size:10px;font-weight:700;color:var(--vert);background:rgba(0,145,63,.08);border:1px solid rgba(0,145,63,.2);border-radius:6px;padding:3px 7px;cursor:pointer;text-align:center;transition:all .18s}
+.mb-photo-btn:hover{background:var(--vert);color:white}
+.mb-photo-del{font-size:10px;color:#aaa;background:none;border:none;cursor:pointer;text-align:center;padding:0;margin-top:-2px}
+.mb-photo-del:hover{color:var(--rouge)}
+.mb-card input,.mb-card select{width:100%;padding:8px 12px;border:1.5px solid rgba(0,0,0,.1);border-radius:8px;font-size:13px;font-family:'Times New Roman',Times,serif;outline:none;transition:border-color .2s}
+.mb-card input:focus,.mb-card select:focus{border-color:var(--vert)}
+.mb-card label{display:block;font-size:11px;font-weight:700;color:#555;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.mb-card .mb-del{padding:8px 12px;background:rgba(214,40,40,.08);border:1.5px solid rgba(214,40,40,.2);border-radius:8px;cursor:pointer;font-size:16px;color:var(--rouge);transition:all .18s;flex-shrink:0;align-self:end}
+.mb-card .mb-del:hover{background:var(--rouge);color:white}
+.mb-swatch{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.mpick-item{border-radius:10px;overflow:hidden;border:2px solid rgba(0,0,0,.08);cursor:pointer;transition:all .18s;position:relative;aspect-ratio:4/3}
+.mpick-item:hover{border-color:var(--vert);transform:scale(1.03)}
+.mpick-item img{width:100%;height:100%;object-fit:cover}
+.mpick-item .placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e8f7ef,#c2ecce);font-size:24px}
+.mpick-label{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;background:rgba(0,0,0,.55);color:#000000;font-size:9px;font-weight:600;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+
+/* PREVIEW */
+.preview-frame{width:100%;height:420px;border:0;border-radius:10px;display:block;background:#f0f7f3}
+.preview-note{font-size:12px;color:#000000;margin-bottom:10px;padding:10px 14px;background:#fff9e6;border-radius:8px;border:1px solid rgba(247,183,49,.3)}
+
+/* SEO */
+.seo-card{background:#f8fdf9;border-radius:12px;border:1px solid rgba(0,145,63,.12);padding:16px 18px;margin-bottom:12px}
+.seo-preview{background:white;border-radius:8px;padding:12px 16px;border:1px solid rgba(0,0,0,.08);margin-top:12px}
+.seo-prev-url{font-size:12px;color:#1A5C38;margin-bottom:2px}
+.seo-prev-title{font-size:16px;color:#1a0dab;font-weight:500;margin-bottom:2px;cursor:pointer}
+.seo-prev-desc{font-size:13px;color:#545454;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-inject"></div>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button onclick="toggleSidebar()" style="display:none;background:none;border:none;cursor:pointer;font-size:22px" id="menuToggle">☰</button>
+        <div class="topbar-title">📄 Gestion des Pages du site</div>
+      </div>
+      <div class="topbar-right" id="editor-topbar" style="display:none">
+        <button class="btn-admin btn-admin-outline" onclick="closeEditor()">✕ Fermer l'éditeur</button>
+        <button class="btn-admin btn-admin-green" onclick="savePage()">💾 Enregistrer</button>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <div style="background:rgba(247,183,49,.1);border:1px solid rgba(247,183,49,.3);border-radius:12px;padding:14px 18px;margin-bottom:22px;font-size:13px">
+        💡 <strong>Astuce :</strong> Cliquez sur <strong>✏️ Modifier</strong> pour éditer le titre, le contenu et le référencement de chaque page. Les médias ajoutés dans l'onglet <em>Médias</em> sont disponibles pour insertion.
+      </div>
+
+      <div id="pages-list"></div>
+
+      <!-- ===== EDITOR ===== -->
+      <div class="editor-wrap" id="editor-wrap">
+        <input type="hidden" id="edit-key">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px">
+          <div>
+            <h3 style="font-size:19px;font-weight:700;margin-bottom:4px" id="editor-title">Modifier la page</h3>
+            <p style="font-size:12px;color:#000000" id="editor-url"></p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-admin btn-admin-outline" onclick="closeEditor()" style="font-size:13px;padding:9px 16px">✕ Fermer</button>
+            <button class="btn-admin btn-admin-green" onclick="savePage()" style="font-size:13px;padding:9px 18px">💾 Enregistrer</button>
+          </div>
+        </div>
+
+        <div class="editor-tabs">
+          <button class="etab active" onclick="showETab('content')">📝 Contenu</button>
+          <button class="etab" onclick="showETab('header')">🎯 En-tête</button>
+          <button class="etab" id="etab-btn-equipe" onclick="showETab('equipe')" style="display:none">👥 Équipe</button>
+          <button class="etab" onclick="showETab('seo')">🔍 SEO</button>
+          <button class="etab" onclick="showETab('preview')">👁️ Aperçu</button>
+        </div>
+
+        <!-- TAB: CONTENU -->
+        <div class="etab-p active" id="etab-content">
+          <!-- Toolbar -->
+          <div class="toolbar">
+            <button class="tb" onclick="fmt('bold')" title="Gras"><b>B</b></button>
+            <button class="tb" onclick="fmt('italic')" title="Italique"><i>I</i></button>
+            <button class="tb" onclick="fmt('underline')" title="Souligné"><u>U</u></button>
+            <button class="tb" onclick="fmt('strikeThrough')" title="Barré"><s>S</s></button>
+            <div class="tb sep"></div>
+            <button class="tb" onclick="fmtBlock('h2')" title="Titre H2">H2</button>
+            <button class="tb" onclick="fmtBlock('h3')" title="Titre H3">H3</button>
+            <button class="tb" onclick="fmtBlock('p')" title="Paragraphe">¶</button>
+            <button class="tb" onclick="fmtBlock('blockquote')" title="Citation">❝</button>
+            <div class="tb sep"></div>
+            <button class="tb" onclick="fmt('insertUnorderedList')" title="Liste à puces">• —</button>
+            <button class="tb" onclick="fmt('insertOrderedList')" title="Liste numérotée">1.</button>
+            <div class="tb sep"></div>
+            <button class="tb" onclick="alignFmt('left')" title="Gauche">⬅</button>
+            <button class="tb" onclick="alignFmt('center')" title="Centre">☰</button>
+            <button class="tb" onclick="alignFmt('right')" title="Droite">➡</button>
+            <div class="tb sep"></div>
+            <button class="tb" onclick="insertLink()" title="Lien">🔗</button>
+            <button class="tb" onclick="insertImageUrl()" title="Image par URL">🌐🖼</button>
+            <button class="tb" onclick="openMediaPicker()" title="Image depuis médiathèque">📁🖼</button>
+            <div class="tb sep"></div>
+            <button class="tb" onclick="fmt('undo')" title="Annuler">↩</button>
+            <button class="tb" onclick="fmt('redo')" title="Rétablir">↪</button>
+            <button class="tb" onclick="clearEditor()" title="Effacer" style="color:var(--rouge)">🗑</button>
+          </div>
+          <div class="rich-editor" id="rich-editor" contenteditable="true" oninput="updateCharCount()" onpaste="handlePaste(event)"></div>
+          <div class="char-count" id="char-count">0 caractères</div>
+        </div>
+
+        <!-- TAB: EN-TÊTE -->
+        <div class="etab-p" id="etab-header">
+          <div class="form-admin">
+            <div class="form-group"><label>Titre de la page *</label><input type="text" id="pg-titre" placeholder="Titre affiché en haut de la page (hero)"></div>
+            <div class="form-group"><label>Sous-titre / Description courte</label><input type="text" id="pg-subtitle" placeholder="Phrase d'accroche sous le titre"></div>
+            <div class="form-group"><label>Texte du bouton d'appel à l'action (optionnel)</label><input type="text" id="pg-cta" placeholder="Ex: En savoir plus, Nous rejoindre..."></div>
+            <div class="form-group"><label>Image de fond du header (URL)</label>
+              <input type="text" id="pg-bg" placeholder="https://... ou choisir depuis la médiathèque">
+              <div style="display:flex;gap:8px;margin-top:6px">
+                <button class="btn-admin btn-admin-outline" style="font-size:12px;padding:6px 12px" onclick="pickHeaderImg()">📁 Choisir depuis médiathèque</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: SEO -->
+        <div class="etab-p" id="etab-seo">
+          <div class="seo-card">
+            <div class="form-admin">
+              <div class="form-group">
+                <label>Méta-titre (SEO) <span style="color:#000000;font-weight:400;font-size:11px">max 60 caractères</span></label>
+                <input type="text" id="pg-metatitle" maxlength="70" placeholder="Titre affiché dans les résultats Google" oninput="updateSeoPreview()">
+                <div style="font-size:11px;color:#000000;margin-top:3px" id="meta-title-count">0 / 60</div>
+              </div>
+              <div class="form-group">
+                <label>Méta-description <span style="color:#000000;font-weight:400;font-size:11px">max 160 caractères</span></label>
+                <textarea id="pg-metadesc" rows="3" maxlength="200" style="width:100%;padding:10px 14px;border:1.5px solid rgba(0,0,0,.1);border-radius:10px;font-size:13px;font-family:"Times New Roman",Times,serif;resize:none;outline:none" placeholder="Description affichée sous le titre dans Google" oninput="updateSeoPreview()"></textarea>
+                <div style="font-size:11px;color:#000000;margin-top:3px" id="meta-desc-count">0 / 160</div>
+              </div>
+              <div class="form-group">
+                <label>Mots-clés (séparés par des virgules)</label>
+                <input type="text" id="pg-keywords" placeholder="jeunesse, burkina, gjb, leadership">
+              </div>
+            </div>
+            <div class="seo-preview">
+              <div class="seo-prev-url" id="seo-url">gjb.bf / page</div>
+              <div class="seo-prev-title" id="seo-title">Titre de la page</div>
+              <div class="seo-prev-desc" id="seo-desc">Description de la page...</div>
+            </div>
+          </div>
+          <div style="background:#fff3cd;border:1px solid #ffd166;border-radius:10px;padding:12px 16px;font-size:12px;color:#6b4400">
+            💡 <strong>Conseil SEO :</strong> Rédigez un méta-titre clair qui contient le mot-clé principal de la page. La méta-description doit résumer le contenu en 1-2 phrases et inciter à cliquer.
+          </div>
+        </div>
+
+        <!-- TAB: APERÇU -->
+        <div class="etab-p" id="etab-preview">
+          <div class="preview-note">👁️ <strong>Aperçu du contenu :</strong> Voici un rendu approximatif du contenu que vous avez rédigé. Sauvegardez puis ouvrez la page réelle pour voir le rendu final.</div>
+          <div id="preview-content" style="background:white;border-radius:12px;padding:28px 32px;border:1px solid rgba(0,0,0,.07);min-height:200px;font-size:15px;line-height:1.75"></div>
+        </div>
+
+        <!-- TAB: ÉQUIPE (apropos uniquement) -->
+        <div class="etab-p" id="etab-equipe">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+            <div>
+              <div style="font-size:14px;font-weight:700;margin-bottom:2px">👥 Membres de l'équipe</div>
+              <div style="font-size:12px;color:#555">Ces membres remplaceront la section « Notre équipe » de la page À Propos.</div>
+            </div>
+            <button class="btn-admin btn-admin-green" style="font-size:13px;padding:9px 16px" onclick="addMembre()">＋ Ajouter un membre</button>
+          </div>
+          <div id="membres-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MEDIA PICKER MODAL -->
+<div class="modal-overlay" id="mpModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-head"><h3>📁 Choisir une image depuis la médiathèque</h3><button class="modal-close" onclick="closeModal('mpModal')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#000000;margin-bottom:14px">Cliquez sur une image pour l'insérer dans l'éditeur</p>
+      <div class="media-picker-grid" id="mp-grid"></div>
+      <div id="mp-empty" style="text-align:center;padding:40px;color:#000000;display:none">
+        <p style="font-size:40px;margin-bottom:8px">🖼️</p>
+        <p>Aucune photo disponible. <a href="medias.html" style="color:var(--vert)">Ajoutez des photos</a> dans l'onglet Médias.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MEDIA PICKER (header) MODAL -->
+<div class="modal-overlay" id="hpModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-head"><h3>🖼️ Image de fond du header</h3><button class="modal-close" onclick="closeModal('hpModal')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#000000;margin-bottom:14px">Cliquez sur une image pour la sélectionner comme fond</p>
+      <div class="media-picker-grid" id="hp-grid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+<script>
+checkAuth();
+document.getElementById('sidebar-inject').innerHTML = getSidebar('pages.html');
+if (window.innerWidth < 900) document.getElementById('menuToggle').style.display='block';
+
+/* ===== PAGES CONFIG ===== */
+const PAGES = [
+  {key:'home',    icon:'🏠',bg:'rgba(0,145,63,.1)',  name:"Page d'accueil",  url:'../index.html',      desc:'Hero, missions, actualités et événements.'},
+  {key:'apropos', icon:'ℹ️', bg:'rgba(214,40,40,.1)',name:'À Propos',         url:'../apropos.html',     desc:'Histoire, missions, valeurs et équipe.'},
+  {key:'actualites',icon:'📰',bg:'rgba(247,183,49,.15)',name:'Actualités',    url:'../actualites.html',  desc:'Articles et annonces du GJB.'},
+  {key:'projets', icon:'🚀',bg:'rgba(59,130,246,.1)',name:'Projets & Programmes',url:'../projets.html', desc:'Les 6 programmes du GJB.'},
+  {key:'evenements',icon:'📅',bg:'rgba(0,145,63,.1)',name:'Événements',       url:'../evenements.html',  desc:'Agenda et formulaires d\'inscription.'},
+  {key:'galerie', icon:'🖼️',bg:'rgba(214,40,40,.1)',name:'Galerie',           url:'../galerie.html',     desc:'Photos et vidéos des activités.'},
+  {key:'ressources',icon:'📂',bg:'rgba(247,183,49,.15)',name:'Ressources',     url:'../ressources.html',  desc:'Documents officiels téléchargeables.'},
+  {key:'jeunesse',icon:'👥',bg:'rgba(59,130,246,.1)',name:'Espace Jeunesse',   url:'../jeunesse.html',    desc:'Formations, concours, bénévolat.'},
+  {key:'contact', icon:'✉️',bg:'rgba(0,145,63,.1)',  name:'Contact',          url:'../contact.html',     desc:'Formulaire de contact et coordonnées.'},
+];
+
+/* ===== RENDER PAGE LIST ===== */
+function renderPages(){
+  document.getElementById('pages-list').innerHTML = PAGES.map(p=>{
+    const saved = DB.get('page_'+p.key, null);
+    const hasContent = saved && (saved.titre||saved.contenu||saved.metatitle);
+    return `<div class="page-card">
+      <div class="page-icon" style="background:${p.bg}">${p.icon}</div>
+      <div class="page-info">
+        <h3>${p.name} ${hasContent?'<span class="mod-dot" title="Page modifiée"></span>':''}</h3>
+        <p>${p.desc}${hasContent?' — <em style="color:var(--vert)">Contenu personnalisé</em>':''}</p>
+      </div>
+      <div class="page-acts">
+        <a href="${p.url}" target="_blank" class="btn-admin btn-admin-outline" style="font-size:12px;padding:7px 12px">🌐 Voir</a>
+        <button class="btn-admin btn-admin-green" style="font-size:12px;padding:7px 14px" onclick="editPage('${p.key}','${p.name}','${p.url}')">✏️ Modifier</button>
+        ${hasContent?`<button class="btn-admin btn-admin-rouge" style="font-size:12px;padding:7px 10px" onclick="resetPage('${p.key}')" title="Réinitialiser">🔄</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== EDIT PAGE ===== */
+function editPage(key, name, url){
+  const data = DB.get('page_'+key, {titre:'',subtitle:'',contenu:'',metatitle:'',metadesc:'',keywords:'',cta:'',bg:'',membres:[]});
+  document.getElementById('edit-key').value = key;
+  document.getElementById('editor-title').textContent = '✏️ Modifier — '+name;
+  document.getElementById('editor-url').textContent = '🌐 '+url.replace('../','gjb.bf/');
+  // Content
+  document.getElementById('rich-editor').innerHTML = data.contenu || '';
+  updateCharCount();
+  // Header
+  document.getElementById('pg-titre').value = data.titre||'';
+  document.getElementById('pg-subtitle').value = data.subtitle||'';
+  document.getElementById('pg-cta').value = data.cta||'';
+  document.getElementById('pg-bg').value = data.bg||'';
+  // SEO
+  document.getElementById('pg-metatitle').value = data.metatitle||'';
+  document.getElementById('pg-metadesc').value = data.metadesc||'';
+  document.getElementById('pg-keywords').value = data.keywords||'';
+  updateSeoPreview();
+  // Équipe (apropos uniquement)
+  const isApropos = key === 'apropos';
+  document.getElementById('etab-btn-equipe').style.display = isApropos ? '' : 'none';
+  if (isApropos) {
+    window._membres = (data.membres && data.membres.length) ? JSON.parse(JSON.stringify(data.membres)) : [];
+    renderMembresEditor();
+  }
+  // Show editor
+  const ew = document.getElementById('editor-wrap');
+  ew.classList.add('open');
+  document.getElementById('editor-topbar').style.display='flex';
+  ew.scrollIntoView({behavior:'smooth',block:'start'});
+  showETab('content');
+}
+
+/* ===== SAVE ===== */
+function savePage(){
+  const key = document.getElementById('edit-key').value;
+  if(!key) return;
+  const data = {
+    titre: document.getElementById('pg-titre').value,
+    subtitle: document.getElementById('pg-subtitle').value,
+    cta: document.getElementById('pg-cta').value,
+    bg: document.getElementById('pg-bg').value,
+    contenu: document.getElementById('rich-editor').innerHTML,
+    metatitle: document.getElementById('pg-metatitle').value,
+    metadesc: document.getElementById('pg-metadesc').value,
+    keywords: document.getElementById('pg-keywords').value,
+    membres: key === 'apropos' ? collectMembres() : [],
+    updated: new Date().toLocaleDateString('fr-FR')
+  };
+  DB.set('page_'+key, data);
+  showToast('✅ Page « '+PAGES.find(p=>p.key===key).name+' » enregistrée !');
+  renderPages();
+}
+
+/* ===== ÉQUIPE ===== */
+var COULEURS_AVATAR = [
+  {key:'vert',  label:'Vert',   bg:'linear-gradient(135deg,#00913f,#0A2E1A)'},
+  {key:'rouge', label:'Rouge',  bg:'linear-gradient(135deg,#D62828,#8B0000)'},
+  {key:'bleu',  label:'Bleu',   bg:'linear-gradient(135deg,#2C6E8A,#0A2535)'},
+  {key:'or',    label:'Or',     bg:'linear-gradient(135deg,#C97B00,#3D2500)'},
+  {key:'violet',label:'Violet', bg:'linear-gradient(135deg,#6B3FA0,#2A1040)'},
+  {key:'teal',  label:'Teal',   bg:'linear-gradient(135deg,#0E7C7B,#052726)'},
+];
+
+function renderMembresEditor(){
+  const list = document.getElementById('membres-list');
+  if (!window._membres || window._membres.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:32px;color:#aaa;font-size:13px;border:2px dashed rgba(0,0,0,.1);border-radius:12px">Aucun membre. Cliquez sur <strong>＋ Ajouter un membre</strong> pour commencer.</div>';
+    return;
+  }
+  list.innerHTML = window._membres.map((mb, i) => {
+    const photoHtml = mb.photo
+      ? `<div class="mb-photo-prev" onclick="triggerPhotoUpload(${i})" title="Changer la photo"><img src="${mb.photo}" alt=""></div>
+         <button class="mb-photo-btn" onclick="triggerPhotoUpload(${i})">📷 Changer</button>
+         <button class="mb-photo-del" onclick="removeMemberPhoto(${i})" title="Supprimer la photo">✕ Supprimer</button>`
+      : `<div class="mb-photo-prev" onclick="triggerPhotoUpload(${i})" title="Ajouter une photo">👤</div>
+         <button class="mb-photo-btn" onclick="triggerPhotoUpload(${i})">📷 Photo</button>`;
+    return `<div class="mb-card" data-idx="${i}">
+      <div class="mb-photo-wrap">
+        <label style="text-align:center">Photo</label>
+        ${photoHtml}
+        <input type="file" accept="image/*" id="photo-input-${i}" style="display:none" onchange="handlePhotoUpload(${i},this)">
+      </div>
+      <div>
+        <label>Nom complet</label>
+        <input type="text" value="${mb.nom||''}" oninput="updateMembre(${i},'nom',this.value)" placeholder="Ex: Moussa DIALLO">
+      </div>
+      <div>
+        <label>Rôle / Titre</label>
+        <input type="text" value="${mb.role||''}" oninput="updateMembre(${i},'role',this.value)" placeholder="Ex: Président">
+      </div>
+      <div>
+        <label>Description courte</label>
+        <input type="text" value="${mb.desc||''}" oninput="updateMembre(${i},'desc',this.value)" placeholder="Ex: Coordinateur national">
+      </div>
+      <button class="mb-del" onclick="removeMembre(${i})" title="Supprimer" style="align-self:end">🗑</button>
+    </div>`;
+  }).join('');
+}
+
+function triggerPhotoUpload(idx){
+  var inp = document.getElementById('photo-input-'+idx);
+  if(inp) inp.click();
+}
+
+function handlePhotoUpload(idx, input){
+  if(!input.files || !input.files[0]) return;
+  var file = input.files[0];
+  if(file.size > 2*1024*1024){ alert('Image trop grande (max 2 Mo). Veuillez compresser la photo.'); return; }
+  var reader = new FileReader();
+  reader.onload = function(e){
+    if(window._membres && window._membres[idx]){
+      window._membres[idx].photo = e.target.result;
+      renderMembresEditor();
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeMemberPhoto(idx){
+  if(window._membres && window._membres[idx]) delete window._membres[idx].photo;
+  renderMembresEditor();
+}
+
+function addMembre(){
+  if (!window._membres) window._membres = [];
+  window._membres.push({nom:'', role:'', desc:'', couleur:'vert'});
+  renderMembresEditor();
+  // Scroll to last card
+  const cards = document.querySelectorAll('.mb-card');
+  if (cards.length) cards[cards.length-1].scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function removeMembre(idx){
+  window._membres.splice(idx, 1);
+  renderMembresEditor();
+}
+
+function updateMembre(idx, field, val){
+  if (window._membres && window._membres[idx]) window._membres[idx][field] = val;
+}
+
+function collectMembres(){
+  // Sync any unsaved input values before collecting
+  if (!window._membres) return [];
+  return window._membres.filter(mb => mb.nom || mb.role);
+}
+
+/* ===== RESET ===== */
+function resetPage(key){
+  confirmDelete(()=>{
+    localStorage.removeItem('gjb_page_'+key);
+    showToast('🔄 Contenu réinitialisé.'); renderPages();
+    if(document.getElementById('edit-key').value===key) closeEditor();
+  });
+}
+
+/* ===== CLOSE EDITOR ===== */
+function closeEditor(){
+  document.getElementById('editor-wrap').classList.remove('open');
+  document.getElementById('editor-topbar').style.display='none';
+  document.getElementById('edit-key').value='';
+}
+
+/* ===== EDITOR TABS ===== */
+function showETab(tab){
+  var allTabs = ['content','header','equipe','seo','preview'];
+  document.querySelectorAll('.etab').forEach(b=>{ var oc=b.getAttribute('onclick'); if(oc&&oc.indexOf('showETab')>=0){ var k=oc.split("'")[1]; b.classList.toggle('active',k===tab); } });
+  allTabs.forEach(t=>{
+    var el=document.getElementById('etab-'+t); if(el) el.classList.toggle('active',t===tab);
+  });
+  if(tab==='preview') updatePreview();
+}
+
+/* ===== FORMAT COMMANDS ===== */
+function fmt(cmd, val){ document.getElementById('rich-editor').focus(); document.execCommand(cmd, false, val||null); }
+function fmtBlock(tag){ document.getElementById('rich-editor').focus(); document.execCommand('formatBlock', false, tag); }
+function alignFmt(d){ fmt('justify'+(d.charAt(0).toUpperCase()+d.slice(1))); }
+
+function insertLink(){
+  const url = prompt('URL du lien :','https://'); if(!url) return;
+  const text = prompt('Texte du lien :','Cliquez ici'); if(!text) return;
+  fmt('insertHTML', `<a href="${url}" target="_blank">${text}</a>`);
+}
+
+function insertImageUrl(){
+  const url = prompt('URL de l\'image :','https://'); if(!url) return;
+  const alt = prompt('Description de l\'image (alt) :','Image GJB') || 'Image';
+  fmt('insertHTML', `<img src="${url}" alt="${alt}" style="max-width:100%;border-radius:8px;margin:8px 0">`);
+}
+
+function clearEditor(){
+  if(confirm('Effacer tout le contenu ?')) document.getElementById('rich-editor').innerHTML='';
+  updateCharCount();
+}
+
+/* ===== PASTE (strip styles) ===== */
+function handlePaste(e){
+  e.preventDefault();
+  const text = (e.clipboardData||window.clipboardData).getData('text/plain');
+  document.execCommand('insertText', false, text);
+}
+
+/* ===== CHAR COUNT ===== */
+function updateCharCount(){
+  const len = document.getElementById('rich-editor').innerText.length;
+  document.getElementById('char-count').textContent = len + ' caractère' + (len>1?'s':'');
+}
+
+/* ===== SEO PREVIEW ===== */
+function updateSeoPreview(){
+  const t = document.getElementById('pg-metatitle').value;
+  const d = document.getElementById('pg-metadesc').value;
+  const key = document.getElementById('edit-key').value;
+  const page = PAGES.find(p=>p.key===key)||{url:'../page.html'};
+  document.getElementById('seo-url').textContent = page.url.replace('../','gjb.bf/');
+  document.getElementById('seo-title').textContent = t || 'Titre de la page — GJB';
+  document.getElementById('seo-desc').textContent = d || 'Description de la page...';
+  document.getElementById('meta-title-count').textContent = t.length + ' / 60';
+  document.getElementById('meta-title-count').style.color = t.length > 60 ? 'var(--rouge)' : '#7A7A7A';
+  document.getElementById('meta-desc-count').textContent = d.length + ' / 160';
+  document.getElementById('meta-desc-count').style.color = d.length > 160 ? 'var(--rouge)' : '#7A7A7A';
+}
+
+/* ===== PREVIEW ===== */
+function updatePreview(){
+  const titre = document.getElementById('pg-titre').value;
+  const subtitle = document.getElementById('pg-subtitle').value;
+  const content = document.getElementById('rich-editor').innerHTML;
+  document.getElementById('preview-content').innerHTML =
+    (titre?`<h1 style="font-family:'Times New Roman',Times,serif;font-size:28px;font-weight:900;color:#111;margin-bottom:8px">${titre}</h1>`:'') +
+    (subtitle?`<p style="font-size:16px;color:#000000;margin-bottom:18px;padding-bottom:18px;border-bottom:2px solid rgba(0,145,63,.15)">${subtitle}</p>`:'') +
+    (content||'<em style="color:#aaa">Aucun contenu rédigé.</em>');
+}
+
+/* ===== MEDIA PICKER (editor insert) ===== */
+function openMediaPicker(){
+  const photos = (DB.get('medias_v2', DEFAULT_MEDIAS.map(m=>({...m,src:'',url:'',desc:''})))||[]).filter(m=>m.type==='photo');
+  const grid = document.getElementById('mp-grid');
+  const empty = document.getElementById('mp-empty');
+  if(!photos.length){ grid.innerHTML=''; empty.style.display='block'; }
+  else {
+    empty.style.display='none';
+    grid.innerHTML = photos.map(m=>`
+      <div class="mpick-item" onclick="insertMediaImg('${m.src||''}','${(m.nom||'').replace(/'/g,'')}')">
+        ${m.src?`<img src="${m.src}" alt="${m.nom||''}">`:`<div class="placeholder">${m.emoji||'🖼️'}</div>`}
+        <div class="mpick-label">${m.nom||''}</div>
+      </div>`).join('');
+  }
+  openModal('mpModal');
+}
+
+function insertMediaImg(src, alt){
+  if(!src){ showToast('❌ Cette image n\'a pas de fichier associé','error'); closeModal('mpModal'); return; }
+  document.getElementById('rich-editor').focus();
+  fmt('insertHTML', `<img src="${src}" alt="${alt}" style="max-width:100%;border-radius:8px;margin:8px 0">`);
+  closeModal('mpModal');
+  showToast('✅ Image insérée !');
+}
+
+/* ===== HEADER IMAGE PICKER ===== */
+function pickHeaderImg(){
+  const photos = (DB.get('medias_v2', DEFAULT_MEDIAS.map(m=>({...m,src:'',url:'',desc:''})))||[]).filter(m=>m.type==='photo'&&m.src);
+  document.getElementById('hp-grid').innerHTML = photos.map(m=>`
+    <div class="mpick-item" onclick="selectHeaderImg('${m.src}')">
+      <img src="${m.src}" alt="${m.nom||''}">
+      <div class="mpick-label">${m.nom||''}</div>
+    </div>`).join('') || '<p style="color:#aaa;padding:20px">Aucune photo disponible.</p>';
+  openModal('hpModal');
+}
+
+function selectHeaderImg(src){
+  document.getElementById('pg-bg').value = src;
+  closeModal('hpModal');
+  showToast('✅ Image de fond sélectionnée !');
+}
+
+/* Close modals on overlay click */
+['mpModal','hpModal'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal(id);}));
+
+renderPages();
+</script>
+</body>
+</html>
